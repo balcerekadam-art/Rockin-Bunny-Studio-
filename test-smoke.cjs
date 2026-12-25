@@ -12,7 +12,7 @@ class Element {
   add(opt){this.options.push(opt);}
 }
 class Node {
-  constructor(){this.gain={value:1,cancelScheduledValues(){},setValueAtTime(v){this.value=v;},setTargetAtTime(v){this.value=v;}};this.outputs=[];this.fftSize=1024;}
+  constructor(){this.gain={value:1,cancelScheduledValues(){},setValueAtTime(v){this.value=v;},setTargetAtTime(v){this.value=v;}};this.frequency={...this.gain};this.Q={...this.gain};this.outputs=[];this.fftSize=1024;}
   connect(target,index){this.outputs.push({target,index});return target;}
   disconnect(){this.outputs=[];}
   getFloatTimeDomainData(buffer){buffer.fill(0);}
@@ -27,8 +27,9 @@ class TestContext {
   createMediaStreamSource(){return new Node();}
   createChannelSplitter(){return new Node();}
   createWaveShaper(){return new Node();}
+  createBiquadFilter(){return new Node();}
 }
-const ids=['device','channel','start','stop','monitor','trim','volume','trimValue','volumeValue','message','appState','stateLabel','inputLevel','outputLevel','inputReading','outputReading','clip','rate','channels','baseLatency','outputLatency','capture'];
+const ids=['device','channel','start','stop','monitor','trim','volume','trimValue','volumeValue','message','appState','stateLabel','inputLevel','outputLevel','inputReading','outputReading','clip','rate','channels','baseLatency','outputLatency','capture','ampModel','cabModel','ampSwitch','ampStyle','rackLabel','ampDrive','ampLow','ampMid','ampHigh','ampDriveValue','ampLowValue','ampMidValue','ampHighValue'];
 const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
 const modes=['guitar','bass'].map(m=>{const el=new Element();el.dataset.mode=m;return el;});
 let storage={};let stopped=false;let denied=false;
@@ -59,13 +60,23 @@ const read=code=>vm.runInContext(code,runtime);
  assert.equal(els.stateLabel.textContent,'Connected');
  assert.equal(read('master.gain.value'),0);
  assert.equal(read('splitter.outputs[0].index'),1);
+ assert.equal(read('ampGraph.bypass.gain.value'),1);assert.equal(read('ampGraph.ampOut.gain.value'),0);
+ els.ampSwitch.events.click();assert.equal(read('ampGraph.bypass.gain.value'),0);assert.equal(read('ampGraph.ampOut.gain.value'),1);
+ assert.ok(read('ampGraph.clean.gain.value')>0);
+ els.ampDrive.value='8';els.ampDrive.events.input();assert.equal(read('ampPrefs.bass.drive'),8);
+ els.ampLow.value='5';els.ampLow.events.input();assert.equal(read('ampGraph.low.gain.value'),5);
+ els.cabModel.value='off';els.cabModel.events.change();assert.equal(read('ampGraph.cabDry.gain.value'),1);assert.equal(read('ampGraph.cabWet.gain.value'),0);
+ for(const val of read('Array.from(shapeCache.values())')){assert.equal(val[2048],0);assert.ok(Array.from(val).every(x=>Number.isFinite(x)&&Math.abs(x)<=1.00001));}
+
  els.monitor.events.click();assert.equal(read('monitoring'),true);assert.ok(read('master.gain.value')>0);
- modes[0].events.click();assert.equal(read('monitoring'),false);assert.equal(read('master.gain.value'),0);
+ els.ampModel.value='valve-growl';els.ampModel.events.change();assert.equal(read('monitoring'),false);assert.equal(read('master.gain.value'),0);assert.equal(read('ampGraph.shapeModel'),'valve-growl');
+ modes[0].events.click();assert.equal(read('monitoring'),false);assert.equal(read('master.gain.value'),0);assert.equal(read('ampGraph.bypass.gain.value'),1);assert.equal(read('ampPrefs.guitar.model'),'field-clean');
+ modes[1].events.click();assert.equal(read('ampPrefs.bass.model'),'valve-growl');assert.equal(read('ampGraph.ampOut.gain.value'),1);
  await els.stop.events.click();
  assert.equal(stopped,true);assert.equal(els.stateLabel.textContent,'Offline');
  denied=true;
  await els.start.events.click();
  assert.equal(els.stateLabel.textContent,'Check audio');
  assert.equal(read('context'),null);
- console.log('PASS: independent settings, persistence writes, channel routing, connect, monitoring, mode-switch mute, disconnect, permission error cleanup (mocked).');
+ console.log('PASS: independent settings, persistence writes, channel routing, connect, monitoring, mode-switch mute, disconnect, permission error cleanup, amp model isolation, bypass, drive, tone, cabinet routing, curve sanity and model-switch mute (mocked).');
 })().catch(err=>{console.error(err);process.exitCode=1;});
