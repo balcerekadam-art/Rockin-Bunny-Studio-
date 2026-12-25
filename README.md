@@ -2,6 +2,14 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.5.0 — OPERATION 005: DRUM BUNNY
+
+Original 4/4 drum accompaniment with a procedural synthesised kit (kick, snare, hi-hat, open hat, tom and crash), five original genre-style groove generators, intro/verse/chorus/bridge/outro sections, bar-boundary section changes, automatic and requested fills, tempo and tap tempo, intensity and independent drum level.
+
+The drum generator runs on the looper AudioWorklet's sample clock, outside the live instrument processing chain. With sync on, start drums first and record an empty track: it waits for the next bar and captures exactly the selected 1, 2, 4 or 8 bars. Additional tracks record one shared loop cycle. With an existing loop, the BPM is derived from its length and chosen bar count; loop pause also pauses synchronised drums. Turn sync off for independent operation. Drum playback never enters the loop record input.
+
+This is the initial manual band-companion mode. Instrument rhythm learning and automatic chord/bass accompaniment are not implemented yet; they are planned as separate additions. Drum timbres and groove quality are first-generation and need real iPad listening tests.
+
 ## v0.4.0 — OPERATION 004: LOOP STATION
 
 Six synchronised mono audio loop tracks, recorded from the processed live instrument after pedals and amplifier, before the master volume. The playback mixer is entirely separate from the record input, so layers do not re-record one another. The first track records a loop between 0.25 and 60 seconds; subsequent empty tracks arm and start at the next loop boundary, recording exactly one full cycle. Every track has its own level, mute and clear controls; the station has play/pause, restart and clear-all. All playback is subject to the master monitor mute and peak guard.
