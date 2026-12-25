@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#161a12">
-<title>Rockin’ Bunny Studio — Loop Station</title>
+<title>Rockin’ Bunny Studio — Drum Bunny</title>
 <style>
 :root {
   color-scheme: dark;
@@ -272,12 +272,18 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 @media(max-width:850px){.loop-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.loop-top{align-items:flex-start;flex-direction:column}.loop-track{padding:9px}.loop-track-buttons{grid-template-columns:1fr 1fr}.loop-record{grid-column:1/-1}.loop-track h3{font-size:13px}.loop-track-buttons button{font-size:10px}.loop-track-state{font-size:10px}}
 @media(max-width:340px){.loop-tracks{grid-template-columns:1fr}}
+
+.drummer-panel{grid-column:1/-1}.drummer-panel h2{display:flex;justify-content:space-between;align-items:center;gap:12px}.drummer-panel h2 small{color:#b9bea9;font-size:11px;letter-spacing:0;text-transform:none;font-weight:400}
+.drum-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}.drum-tempo{font-size:30px;font-weight:900;color:#e5e9d1;font-variant-numeric:tabular-nums}.drum-status{margin:4px 0 0}.drum-transport{display:flex;gap:8px;flex-shrink:0}.drum-transport button{min-width:78px;font-size:12px}.drum-controls,.drum-sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.drum-controls .field{margin-bottom:13px}.drum-tap{width:100%;margin-top:5px;min-height:34px;font-size:11px;padding:5px}
+.drum-sync{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:11px;border:1px solid #838a7c;border-radius:4px;background:#141a11;font-size:12px}.drum-sync label{display:flex;gap:8px;align-items:center;font-weight:700;color:#e1e6d3}.drum-sync input{accent-color:#b3db79;width:18px;height:18px}.drum-sync span{color:#c4c9b8;font-size:11px;line-height:1.4}
+@media(max-width:680px){.drum-heading{align-items:flex-start;flex-wrap:wrap}.drum-tempo{font-size:25px}.drum-controls,.drum-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}.drum-transport button{min-width:80px}}
+@media(max-width:340px){.drum-controls,.drum-sliders{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div class="brand"><div class="mark" aria-hidden="true">RB</div><div><h1>Rockin’ Bunny Studio</h1><p>Loop station / v0.4.0</p></div></div>
+<div class="brand"><div class="mark" aria-hidden="true">RB</div><div><h1>Rockin’ Bunny Studio</h1><p>Drum Bunny / v0.5.0</p></div></div>
 <div class="state" id="appState" data-state="idle"><span class="dot"></span><span id="stateLabel">Offline</span></div>
 </header>
 <section class="mode-section" aria-label="Instrument">
@@ -321,12 +327,27 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 <div class="control"><div class="control-head"><label for="volume">Master volume</label><output id="volumeValue" for="volume">−24 dB</output></div><input id="volume" type="range" min="-60" max="0" value="-24" step="1"></div>
 <p class="note">Each instrument retains its own channel, trim and volume. Changing instrument mutes monitoring.</p>
 </section>
-<section class="panel looper-panel" aria-labelledby="looper-title">
+<section class="panel drummer-panel" aria-labelledby="drum-title">
+<h2 id="drum-title">Drum Bunny <small>Band companion / 4/4</small></h2>
+<div class="drum-heading"><div><div class="drum-tempo" id="drumBpmRead">120 BPM</div><p class="note drum-status" id="drumStatus" role="status">Connect audio to activate the drummer.</p></div><div class="drum-transport"><button type="button" class="btn primary" id="drumPlay" disabled>Start drums</button><button type="button" class="btn" id="drumFill" disabled>Fill</button></div></div>
+<div class="drum-controls">
+<div class="field"><label for="drumStyle">Style</label><select id="drumStyle"><option value="rock">Classic Rock</option><option value="metal">Metal</option><option value="blues">Blues</option><option value="funk">Funk</option><option value="punk">Punk</option></select></div>
+<div class="field"><label for="drumSection">Song section</label><select id="drumSection"><option value="intro">Intro</option><option value="verse" selected>Verse</option><option value="chorus">Chorus</option><option value="bridge">Bridge</option><option value="outro">Outro</option></select></div>
+<div class="field"><label for="drumBars">Loop length / lock</label><select id="drumBars"><option value="1">1 bar</option><option value="2" selected>2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></div>
+</div>
+<div class="drum-sliders">
+<div class="amp-knob"><div class="control-head"><label for="drumBpm">Tempo</label><output id="drumBpmValue">120 BPM</output></div><input id="drumBpm" type="range" min="40" max="220" step="1" value="120"><button type="button" class="btn drum-tap" id="drumTap">Tap tempo</button></div>
+<div class="amp-knob"><div class="control-head"><label for="drumIntensity">Intensity</label><output id="drumIntensityValue">55%</output></div><input id="drumIntensity" type="range" min="0" max="100" step="1" value="55"></div>
+<div class="amp-knob"><div class="control-head"><label for="drumVolume">Drum level</label><output id="drumVolumeValue">32%</output></div><input id="drumVolume" type="range" min="0" max="100" step="1" value="32"></div>
+</div>
+<div class="drum-sync"><label><input id="drumSync" type="checkbox" checked> Synchronise with looper</label><span id="drumSyncNote">First loop records the selected number of bars when drums are playing.</span></div>
+<p class="note">Original synthesised drum kit. Section changes happen at the next bar; fills occur near a bar ending. Drums are mixed separately from the instrument recording input.</p>
+</section><section class="panel looper-panel" aria-labelledby="looper-title">
 <h2 id="looper-title">Loop station <small>6 synced tracks</small></h2>
 <div class="loop-top"><div class="loop-clock"><span id="loopStatus" role="status">Connect audio to activate the looper.</span><strong id="loopDuration">00.0 s</strong></div><div class="loop-transport"><button type="button" class="btn primary" id="loopPlay" disabled>Play</button><button type="button" class="btn" id="loopRestart" disabled>Restart</button><button type="button" class="btn loop-clear" id="loopClearAll" disabled>Clear all</button></div></div>
 <div class="loop-progress" role="progressbar" aria-label="Loop playhead" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loopProgress"><div id="loopPlayhead"></div></div>
 <div class="loop-tracks"><article class="loop-track" id="loop-track-0"><div class="loop-track-head"><h3>Track 01</h3><span id="loop-state-0" class="loop-track-state">Empty</span></div><div class="loop-track-buttons"><button type="button" class="btn loop-record" id="loop-record-0" disabled>Record</button><button type="button" class="btn loop-mute" id="loop-mute-0" disabled>Mute</button><button type="button" class="btn loop-clear" id="loop-clear-0" disabled>Clear</button></div><div class="control-head"><label for="loop-volume-0">Level</label><output id="loop-level-0" for="loop-volume-0">70%</output></div><input id="loop-volume-0" type="range" min="0" max="100" value="70" step="1" disabled></article><article class="loop-track" id="loop-track-1"><div class="loop-track-head"><h3>Track 02</h3><span id="loop-state-1" class="loop-track-state">Empty</span></div><div class="loop-track-buttons"><button type="button" class="btn loop-record" id="loop-record-1" disabled>Record</button><button type="button" class="btn loop-mute" id="loop-mute-1" disabled>Mute</button><button type="button" class="btn loop-clear" id="loop-clear-1" disabled>Clear</button></div><div class="control-head"><label for="loop-volume-1">Level</label><output id="loop-level-1" for="loop-volume-1">70%</output></div><input id="loop-volume-1" type="range" min="0" max="100" value="70" step="1" disabled></article><article class="loop-track" id="loop-track-2"><div class="loop-track-head"><h3>Track 03</h3><span id="loop-state-2" class="loop-track-state">Empty</span></div><div class="loop-track-buttons"><button type="button" class="btn loop-record" id="loop-record-2" disabled>Record</button><button type="button" class="btn loop-mute" id="loop-mute-2" disabled>Mute</button><button type="button" class="btn loop-clear" id="loop-clear-2" disabled>Clear</button></div><div class="control-head"><label for="loop-volume-2">Level</label><output id="loop-level-2" for="loop-volume-2">70%</output></div><input id="loop-volume-2" type="range" min="0" max="100" value="70" step="1" disabled></article><article class="loop-track" id="loop-track-3"><div class="loop-track-head"><h3>Track 04</h3><span id="loop-state-3" class="loop-track-state">Empty</span></div><div class="loop-track-buttons"><button type="button" class="btn loop-record" id="loop-record-3" disabled>Record</button><button type="button" class="btn loop-mute" id="loop-mute-3" disabled>Mute</button><button type="button" class="btn loop-clear" id="loop-clear-3" disabled>Clear</button></div><div class="control-head"><label for="loop-volume-3">Level</label><output id="loop-level-3" for="loop-volume-3">70%</output></div><input id="loop-volume-3" type="range" min="0" max="100" value="70" step="1" disabled></article><article class="loop-track" id="loop-track-4"><div class="loop-track-head"><h3>Track 05</h3><span id="loop-state-4" class="loop-track-state">Empty</span></div><div class="loop-track-buttons"><button type="button" class="btn loop-record" id="loop-record-4" disabled>Record</button><button type="button" class="btn loop-mute" id="loop-mute-4" disabled>Mute</button><button type="button" class="btn loop-clear" id="loop-clear-4" disabled>Clear</button></div><div class="control-head"><label for="loop-volume-4">Level</label><output id="loop-level-4" for="loop-volume-4">70%</output></div><input id="loop-volume-4" type="range" min="0" max="100" value="70" step="1" disabled></article><article class="loop-track" id="loop-track-5"><div class="loop-track-head"><h3>Track 06</h3><span id="loop-state-5" class="loop-track-state">Empty</span></div><div class="loop-track-buttons"><button type="button" class="btn loop-record" id="loop-record-5" disabled>Record</button><button type="button" class="btn loop-mute" id="loop-mute-5" disabled>Mute</button><button type="button" class="btn loop-clear" id="loop-clear-5" disabled>Clear</button></div><div class="control-head"><label for="loop-volume-5">Level</label><output id="loop-level-5" for="loop-volume-5">70%</output></div><input id="loop-volume-5" type="range" min="0" max="100" value="70" step="1" disabled></article></div>
-<p class="note">Record the first loop, then tap Finish. New tracks start at the next loop boundary and record exactly one cycle. Loops contain the processed instrument only, not other tracks. Maximum 60 seconds per track; unsaved audio is lost on disconnect or reload. Monitoring controls the combined output.</p>
+<p class="note">Record the first loop, then tap Finish. When synchronised drums are playing, the first loop automatically records the selected number of bars. New tracks start at the next loop boundary and record exactly one cycle. Loops contain the processed instrument only, not other tracks. Maximum 60 seconds per track; unsaved audio is lost on disconnect or reload. Monitoring controls the combined output.</p>
 </section><section class="panel pedal-panel" aria-labelledby="pedal-title">
 <h2 id="pedal-title">Stompbox rack <small id="pedalModeLabel">Guitar / 7 pedals</small></h2>
 <p class="pedal-chain">Compressor → Octaver → Overdrive → Distortion → Amplifier → Chorus → Delay → Reverb</p>
@@ -365,7 +386,7 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 <p class="safety"><strong>Before unmuting:</strong> use headphones connected to the interface and set its headphone volume low. Disable hardware direct monitoring when checking the browser’s processed path, otherwise you may hear the dry signal twice. Avoid loudspeakers and acoustic feedback.</p>
 </section>
 </div>
-<div class="footer"><span>Local audio only · No recording or upload</span><span>OPERATION 004</span></div>
+<div class="footer"><span>Local audio only · No recording or upload</span><span>OPERATION 005</span></div>
 </main>
 <script>
 "use strict";
@@ -548,30 +569,60 @@ function applyPedalQuality(){if(!pedalGraph)return;for(const id of ["overdrive",
 function clearPedals(){if(pedalGraph?.osc){try{pedalGraph.osc.stop();}catch{}}pedalGraph=null;refreshPedalControls();}
 
 
+
+/* OP005: generated drum accompaniment on the shared looper worklet clock. */
+const drummerUI={play:$("drumPlay"),fill:$("drumFill"),status:$("drumStatus"),bpmRead:$("drumBpmRead"),bpm:$("drumBpm"),bpmValue:$("drumBpmValue"),style:$("drumStyle"),section:$("drumSection"),bars:$("drumBars"),sync:$("drumSync"),syncNote:$("drumSyncNote"),intensity:$("drumIntensity"),intensityValue:$("drumIntensityValue"),volume:$("drumVolume"),volumeValue:$("drumVolumeValue"),tap:$("drumTap")};
+const drumDefaults=()=>({enabled:false,bpm:120,effectiveBpm:120,style:"rock",section:"verse",queued:null,intensity:.55,volume:.32,sync:true,bars:2,fill:false,playing:false});
+let lastTap=0,tapIntervals=[];
+function drumSend(type,value){loopSend({type:"drum:"+type,value});}
+function refreshDrummer(){
+ const d=loopState.drums||drumDefaults(),ready=loopEngineStatus==="ready",pending=loopState.armed>=0||loopState.recording>=0,locked=d.sync&&loopState.length>0;
+ drummerUI.play.disabled=!ready;drummerUI.play.textContent=d.enabled?"Stop drums":"Start drums";drummerUI.fill.disabled=!ready||!d.enabled;drummerUI.fill.textContent=d.fill?"Fill queued":"Fill";
+ drummerUI.status.textContent=loopEngineStatus==="offline"?"Connect audio to activate the drummer.":loopEngineStatus==="loading"?"Loading drummer…":loopEngineStatus==="unavailable"?"AudioWorklet unavailable.":d.enabled?(d.playing?(d.queued?"Playing "+d.section+" → "+d.queued+" at next bar":"Playing "+d.section):"Drums follow paused loop transport."):"Ready — select a style and start.";
+ drummerUI.bpmRead.textContent=Math.round(d.effectiveBpm)+" BPM"+(locked?" / locked":"");
+ drummerUI.bpm.disabled=!ready||pending||locked;drummerUI.tap.disabled=drummerUI.bpm.disabled;drummerUI.style.disabled=!ready;drummerUI.section.disabled=!ready;drummerUI.bars.disabled=!ready||pending;drummerUI.sync.disabled=!ready||pending;drummerUI.intensity.disabled=!ready;drummerUI.volume.disabled=!ready;
+ if(document.activeElement!==drummerUI.bpm)drummerUI.bpm.value=d.bpm;drummerUI.bpmValue.value=Math.round(d.effectiveBpm)+" BPM";
+ if(document.activeElement!==drummerUI.style)drummerUI.style.value=d.style;
+ if(document.activeElement!==drummerUI.section)drummerUI.section.value=d.queued||d.section;
+ if(document.activeElement!==drummerUI.bars)drummerUI.bars.value=d.bars;
+ drummerUI.sync.checked=d.sync;
+ if(document.activeElement!==drummerUI.intensity)drummerUI.intensity.value=Math.round(d.intensity*100);drummerUI.intensityValue.value=Math.round(d.intensity*100)+"%";
+ if(document.activeElement!==drummerUI.volume)drummerUI.volume.value=Math.round(d.volume*100);drummerUI.volumeValue.value=Math.round(d.volume*100)+"%";
+ drummerUI.syncNote.textContent=locked?"Tempo follows the existing loop length; choose the number of bars.":d.sync?"First loop records the selected number of bars when drums are playing.":"Drums and loops run independently.";
+}
+drummerUI.play.addEventListener("click",()=>drumSend(loopState.drums?.enabled?"stop":"play"));
+drummerUI.fill.addEventListener("click",()=>drumSend("fill"));
+for(const k of ["style","section"])drummerUI[k].addEventListener("change",()=>drumSend(k,drummerUI[k].value));
+drummerUI.bars.addEventListener("change",()=>drumSend("bars",Number(drummerUI.bars.value)));
+drummerUI.sync.addEventListener("change",()=>drumSend("sync",drummerUI.sync.checked));
+for(const k of ["intensity","volume"])drummerUI[k].addEventListener("input",()=>{const v=Number(drummerUI[k].value);drummerUI[k+"Value"].value=v+"%";drumSend(k,v/100);});
+drummerUI.bpm.addEventListener("input",()=>{const v=Number(drummerUI.bpm.value);drummerUI.bpmValue.value=v+" BPM";drumSend("bpm",v);});
+drummerUI.tap.addEventListener("click",()=>{const now=performance.now(),delta=now-lastTap;lastTap=now;if(delta<250||delta>1600){tapIntervals=[];return;}tapIntervals.push(delta);if(tapIntervals.length>5)tapIntervals.shift();const average=tapIntervals.reduce((a,b)=>a+b,0)/tapIntervals.length;drumSend("bpm",Math.round(60000/average));});
+
 /* OP004: sample-clock synchronised six-track looper. */
 const loopUI={status:$("loopStatus"),duration:$("loopDuration"),play:$("loopPlay"),restart:$("loopRestart"),clearAll:$("loopClearAll"),progress:$("loopProgress"),head:$("loopPlayhead"),tracks:Array.from({length:6},(_,i)=>({card:$("loop-track-"+i),state:$("loop-state-"+i),record:$("loop-record-"+i),mute:$("loop-mute-"+i),clear:$("loop-clear-"+i),volume:$("loop-volume-"+i),level:$("loop-level-"+i)}))};
-const blankLoop=()=>({length:0,position:0,playing:false,recording:-1,armed:-1,rate:44100,tracks:Array.from({length:6},()=>({ready:false,muted:false,volume:.7}))});
+const blankLoop=()=>({length:0,position:0,playing:false,recording:-1,armed:-1,rate:44100,targetLength:0,drums:drumDefaults(),tracks:Array.from({length:6},()=>({ready:false,muted:false,volume:.7}))});
 let loopGraph=null,loopState=blankLoop(),loopEngineStatus="offline";
 function loopSend(message){if(loopGraph?.node&&loopEngineStatus==="ready")loopGraph.node.port.postMessage(message);}
 function loopHasAudio(){return loopState.recording>=0||loopState.armed>=0||loopState.tracks.some(t=>t.ready);}
 function refreshLooper(){const s=loopState,ready=loopEngineStatus==="ready",pending=s.recording>=0||s.armed>=0,hasLoop=s.length>0;
- loopUI.status.textContent=loopEngineStatus==="offline"?"Connect audio to activate the looper.":loopEngineStatus==="loading"?"Loading loop engine…":loopEngineStatus==="unavailable"?"AudioWorklet unavailable; live audio still works.":s.recording>=0?(hasLoop?"Recording one cycle…":"Recording first loop — tap Finish."):s.armed>=0?"Track armed — waiting for loop boundary.":hasLoop?(s.playing?"Loop playing":"Loop paused"):"Record a first track to set the loop length.";
+ loopUI.status.textContent=loopEngineStatus==="offline"?"Connect audio to activate the looper.":loopEngineStatus==="loading"?"Loading loop engine…":loopEngineStatus==="unavailable"?"AudioWorklet unavailable; live audio still works.":s.recording>=0?(hasLoop?"Recording one cycle…":s.targetLength?"Recording a drum-synchronised loop…":"Recording first loop — tap Finish."):s.armed>=0?"Track armed — waiting for loop boundary.":hasLoop?(s.playing?"Loop playing":"Loop paused"):"Record a first track to set the loop length.";
  const seconds=(hasLoop?s.length:s.recording>=0?s.position:0)/s.rate;loopUI.duration.textContent=seconds.toFixed(1)+" s";
- const percent=hasLoop?Math.max(0,Math.min(100,s.position/s.length*100)):s.recording>=0?Math.min(100,seconds/60*100):0;loopUI.head.style.width=percent+"%";loopUI.progress.setAttribute("aria-valuenow",String(Math.round(percent)));
+ const percent=hasLoop?Math.max(0,Math.min(100,s.position/s.length*100)):s.recording>=0?Math.min(100,s.position/(s.targetLength||s.rate*60)*100):0;loopUI.head.style.width=percent+"%";loopUI.progress.setAttribute("aria-valuenow",String(Math.round(percent)));
  loopUI.play.disabled=!ready||!hasLoop||pending;loopUI.play.textContent=s.playing&&hasLoop?"Pause":"Play";loopUI.restart.disabled=!ready||!hasLoop||pending;loopUI.clearAll.disabled=!ready||!loopHasAudio();
  loopUI.tracks.forEach((e,i)=>{const t=s.tracks[i],rec=s.recording===i,armed=s.armed===i,status=rec?"recording":armed?"armed":t.ready?"ready":"empty";e.card.dataset.status=status;
   e.state.textContent=rec?"Recording":armed?"Armed":t.ready?(t.muted?"Muted":"Ready"):"Empty";
-  e.record.disabled=!ready||t.ready||pending&&!rec&&!armed;e.record.textContent=rec?(hasLoop?"Cancel":"Finish"):armed?"Cancel":t.ready?"Recorded":"Record";e.record.classList.toggle("active",rec||armed);
+  e.record.disabled=!ready||t.ready||pending&&!rec&&!armed;e.record.textContent=rec?(hasLoop||s.targetLength?"Cancel":"Finish"):armed?"Cancel":t.ready?"Recorded":"Record";e.record.classList.toggle("active",rec||armed);
   e.mute.disabled=!ready||!t.ready;e.mute.textContent=t.muted?"Unmute":"Mute";e.mute.setAttribute("aria-pressed",String(t.muted));e.clear.disabled=!ready||!t.ready;
   e.volume.disabled=!ready||!t.ready;const vol=Math.round(t.volume*100);
   if(document.activeElement!==e.volume)e.volume.value=vol;e.level.value=vol+"%";
- });
+ });refreshDrummer();
 }
 loopUI.play.addEventListener("click",()=>loopSend({type:loopState.playing?"pause":"play"}));
 loopUI.restart.addEventListener("click",()=>loopSend({type:"restart"}));
 loopUI.clearAll.addEventListener("click",()=>{if(window.confirm("Clear all six loop tracks? This cannot be undone."))loopSend({type:"clearAll"});});
 loopUI.tracks.forEach((e,i)=>{
- e.record.addEventListener("click",()=>{if(loopState.recording===i)loopSend({type:loopState.length?"cancel":"finish"});else if(loopState.armed===i)loopSend({type:"cancel"});else loopSend({type:"record",track:i});});
+ e.record.addEventListener("click",()=>{if(loopState.recording===i)loopSend({type:loopState.length||loopState.targetLength?"cancel":"finish"});else if(loopState.armed===i)loopSend({type:"cancel"});else loopSend({type:"record",track:i});});
  e.mute.addEventListener("click",()=>loopSend({type:"mute",track:i,value:!loopState.tracks[i].muted}));
  e.clear.addEventListener("click",()=>{if(window.confirm("Clear track "+(i+1)+"?"))loopSend({type:"clear",track:i});});
  e.volume.addEventListener("input",()=>{const v=Number(e.volume.value);e.level.value=v+"%";loopSend({type:"volume",track:i,value:v/100});});
@@ -579,7 +630,7 @@ loopUI.tracks.forEach((e,i)=>{
 async function loadLooper(graph,ctx){
  if(!ctx.audioWorklet?.addModule||typeof window.AudioWorkletNode!=="function"){if(loopGraph===graph){loopEngineStatus="unavailable";refreshLooper();}return;}
  try{
-  await ctx.audioWorklet.addModule("./looper-worklet.js?v=0.4.0");if(loopGraph!==graph||context!==ctx)return;
+  await ctx.audioWorklet.addModule("./looper-worklet.js?v=0.5.0");if(loopGraph!==graph||context!==ctx)return;
   const node=new window.AudioWorkletNode(ctx,"rbs-six-track-looper",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"});
   node.port.onmessage=e=>{if(loopGraph!==graph||e.data?.type!=="state")return;loopState=e.data;refreshLooper();};
   node.onprocessorerror=()=>{if(loopGraph!==graph)return;loopEngineStatus="unavailable";try{node.disconnect();}catch{}refreshLooper();};
