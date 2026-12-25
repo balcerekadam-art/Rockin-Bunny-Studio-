@@ -229,12 +229,17 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 .amp-switch[aria-pressed=false] { border-color:#b4a779;color:#f5dca0;background:linear-gradient(180deg,#3b382e,#171713); }
 @media(max-width:680px){.amp-top{grid-template-columns:1fr 1fr;gap:9px}.amp-top .btn{grid-column:1/-1;width:100%;margin-top:3px}.amp-knobs{grid-template-columns:repeat(2,1fr);gap:8px}.amp-knob{padding:10px}.amp-panel h2 small{font-size:10px}}
 @media(max-width:400px){.amp-top{grid-template-columns:1fr}.amp-top .btn{grid-column:1}.amp-panel h2{flex-wrap:wrap}}
+
+.quality-row { display:grid;grid-template-columns:minmax(180px,1fr) 2fr;align-items:end;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid #69755b; }
+.quality-row .field { margin:0; }
+.quality-row .note { margin:0;padding:0 0 5px; }
+@media(max-width:680px){.quality-row{grid-template-columns:1fr;gap:6px;}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div class="brand"><div class="mark" aria-hidden="true">RB</div><div><h1>Rockin’ Bunny Studio</h1><p>Valve / v0.2.0</p></div></div>
+<div class="brand"><div class="mark" aria-hidden="true">RB</div><div><h1>Rockin’ Bunny Studio</h1><p>Valve / v0.2.1</p></div></div>
 <div class="state" id="appState" data-state="idle"><span class="dot"></span><span id="stateLabel">Offline</span></div>
 </header>
 <section class="mode-section" aria-label="Instrument">
@@ -258,7 +263,7 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 <div class="amp-knob"><div class="control-head"><label for="ampMid">Mid</label><output id="ampMidValue" for="ampMid">0 dB</output></div><input id="ampMid" type="range" min="-12" max="12" step=".5" value="0"><div class="knob-scale"><span>−12</span><span>+12</span></div></div>
 <div class="amp-knob"><div class="control-head"><label for="ampHigh">Treble</label><output id="ampHighValue" for="ampHigh">0 dB</output></div><input id="ampHigh" type="range" min="-12" max="12" step=".5" value="0"><div class="knob-scale"><span>−12</span><span>+12</span></div></div>
 </div>
-<p class="note">Select a model, enable the amplifier, then enable monitoring. Switching amplifier or instrument mutes monitoring for safe auditioning. Speaker voicings are filter-based, not measured cabinet impulse responses.</p>
+<div class="quality-row"><div class="field"><label for="qualityMode">Processing quality</label><select id="qualityMode"><option value="performance">Performance / low latency</option><option value="studio">Studio / 2× oversampling</option></select></div><p class="note" id="qualityNote">Performance mode disables amplifier oversampling; it cannot change the iPad's USB/audio buffering.</p></div><p class="note">Select a model, enable the amplifier, then enable monitoring. Switching amplifier or instrument mutes monitoring for safe auditioning. Speaker voicings are filter-based, not measured cabinet impulse responses.</p>
 </section>
 
 <section class="panel" aria-labelledby="interface-title">
@@ -345,6 +350,25 @@ const ampKey="rbs.v0.2.amp-settings";
 try{const saved=JSON.parse(localStorage.getItem(ampKey)||"null");if(saved)for(const k of Object.keys(ampPrefs)){const s=saved[k];if(!s)continue;const m=MODELS[k].find(m=>m.id===s.model)||MODELS[k][0];ampPrefs[k]={enabled:s.enabled===true,model:m.id,cab:CABLIST[k].includes(s.cab)?s.cab:m.cab,drive:clamp(s.drive,0,10,m.drive),low:clamp(s.low,-12,12,m.low),mid:clamp(s.mid,-12,12,m.mid),high:clamp(s.high,-12,12,m.high)};}}catch{}
 function saveAmp(){try{localStorage.setItem(ampKey,JSON.stringify(ampPrefs));}catch{}}
 let ampGraph=null;
+
+const qualityUI=$("qualityMode"),qualityNote=$("qualityNote");
+const qualityKey="rbs.v0.2.quality";
+let quality="performance";
+try{if(localStorage.getItem(qualityKey)==="studio")quality="studio";}catch{}
+function qualityOversample(){return quality==="studio"?"2x":"none";}
+function refreshQuality(){
+ qualityUI.value=quality;
+ qualityNote.textContent=quality==="studio"?"Studio uses 2× oversampling to reduce distortion aliasing. It may add processing delay.":"Performance disables amplifier oversampling for a lighter processing path. USB/audio buffering is unchanged.";
+}
+qualityUI.addEventListener("change",()=>{
+ const next=qualityUI.value;
+ if(!["performance","studio"].includes(next)||next===quality)return;
+ mute(true);quality=next;
+ if(ampGraph)ampGraph.shape.oversample=qualityOversample();
+ try{localStorage.setItem(qualityKey,quality);}catch{}
+ refreshQuality();if(stream)message("Processing quality changed. Monitoring is muted; enable it to compare.");
+});
+
 function selectedModel(){return MODELS[mode].find(m=>m.id===ampPrefs[mode].model)||MODELS[mode][0];}
 function shapeFor(model){const n=4097,curve=new Float32Array(n);const b=model.bias,k=model.curve,zero=Math.tanh(k*b),norm=Math.max(Math.abs(Math.tanh(k*(1+b))-zero),Math.abs(Math.tanh(k*(-1+b))-zero));for(let i=0;i<n;i++){const x=i/(n-1)*2-1;curve[i]=(Math.tanh(k*(x+b))-zero)/norm;}return curve;}
 const shapeCache=new Map();
@@ -356,7 +380,7 @@ function createAmpGraph(){const g={
  sum:context.createGain(),dc:filter("highpass",25),low:filter("lowshelf",150),mid:filter("peaking",800,0.85),high:filter("highshelf",3000),
  cabDry:context.createGain(),cabWet:context.createGain(),cabHp:filter("highpass",80),cabPeak:filter("peaking",1000),cabLp:filter("lowpass",5000)
  };
- g.bypass.gain.value=1;g.ampOut.gain.value=0;g.cabDry.gain.value=1;g.cabWet.gain.value=0;g.shape.oversample="2x";
+ g.bypass.gain.value=1;g.ampOut.gain.value=0;g.cabDry.gain.value=1;g.cabWet.gain.value=0;g.shape.oversample=qualityOversample();
  // Parallel bypass and processed paths rejoin before the existing peak guard.
  trim.connect(g.bypass).connect(guard);trim.connect(g.hp).connect(g.focus).connect(g.drive).connect(g.shape).connect(g.dirty).connect(g.sum);
  g.hp.connect(g.cleanLow).connect(g.clean).connect(g.sum);
@@ -437,7 +461,7 @@ ui.start.addEventListener("click",connect);ui.stop.addEventListener("click",()=>
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream){mute(true);message("Monitoring muted while the app was in the background.");}});
 window.addEventListener("pagehide",()=>{if(stream||context)disconnect({silent:true});});
 navigator.mediaDevices?.addEventListener?.("devicechange",listDevices);
-refreshMode();syncButtons();listDevices();
+refreshMode();refreshQuality();syncButtons();listDevices();
 </script>
 </body>
 </html>
