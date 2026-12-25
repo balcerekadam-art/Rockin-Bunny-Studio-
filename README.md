@@ -2,6 +2,22 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.3.0 — OPERATION 003: STOMPBOX
+
+Seven independently switchable pedals, with separate saved guitar and bass settings:
+- Compressor: threshold and ratio.
+- Octaver: octave mix and −2 octave blend; original monophonic divider using an AudioWorklet, after low-pass fundamental filtering. Play clean single notes; polyphonic tracking is not supported. If the browser does not support the worklet, the pedal is unavailable and the dry signal remains intact.
+- Overdrive and Distortion: drive and tone.
+- Chorus: rate, depth and mix.
+- Delay: time, feedback and mix.
+- Reverb: decay and mix, using a lightweight parallel feedback room.
+
+Signal order: input trim → compressor → octaver → overdrive → distortion → amp/cabinet → chorus → delay → reverb → peak guard → master.
+
+Pedals start bypassed for each instrument. Dry paths avoid effect delay lines; enabling the compressor may add lookahead latency, and the octave divider may require one or more periods to lock onto a note. Performance mode also disables oversampling on the drive pedals. Studio mode restores 2× oversampling. Audio is still entirely local.
+
+Run `node test-smoke.cjs` to check the mocked graph and the octave divider against a fixed synthetic test signal. Field-test all effects in Safari; the tests do not establish hardware latency, subjective tone quality, or live tracking.
+
 ## v0.2.1 — Performance / Studio
 
 Performance is the default processing quality and runs the amp waveshaper without oversampling. Studio restores the v0.2.0 2× oversampling to reduce distortion aliasing. Both retain identical amp, tone and cabinet settings. Switching quality mutes monitoring; re-enable it to compare. Preference is saved locally. This may reduce the amp-specific processing delay, but neither option changes Safari/iPad's audio input and output buffers. Actual listening tests are needed to judge latency and sound quality.
@@ -47,4 +63,4 @@ The site reports sample rate, captured channel count and available browser laten
 
 The initial app is dependency-free: HTML, CSS and Web Audio API. Host the repository root over HTTPS (GitHub Pages), or use localhost for development.
 
-Future iterations: more sophisticated amp modelling, virtual pedalboard, measured/user-supplied cabinet impulse responses, tuner, presets, metronome, looper and recording.
+Future iterations: more sophisticated amp modelling, expanded pedalboard and routing, measured/user-supplied cabinet impulse responses, tuner, presets, metronome, looper and recording.
