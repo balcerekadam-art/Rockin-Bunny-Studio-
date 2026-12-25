@@ -2,6 +2,12 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.4.0 — OPERATION 004: LOOP STATION
+
+Six synchronised mono audio loop tracks, recorded from the processed live instrument after pedals and amplifier, before the master volume. The playback mixer is entirely separate from the record input, so layers do not re-record one another. The first track records a loop between 0.25 and 60 seconds; subsequent empty tracks arm and start at the next loop boundary, recording exactly one full cycle. Every track has its own level, mute and clear controls; the station has play/pause, restart and clear-all. All playback is subject to the master monitor mute and peak guard.
+
+Loops exist only in the current connected audio session; disconnecting or refreshing clears them. There is no file export or persistent audio storage in this version. All looping takes place locally in an AudioWorklet and the live signal path does not go through the looper. If the worklet is unsupported or fails, the live amp/pedal path remains available. The shared clock and routing tests pass in Node; live timing and performance need a real iPad field test.
+
 ## v0.3.0 — OPERATION 003: STOMPBOX
 
 Seven independently switchable pedals, with separate saved guitar and bass settings:
@@ -63,4 +69,4 @@ The site reports sample rate, captured channel count and available browser laten
 
 The initial app is dependency-free: HTML, CSS and Web Audio API. Host the repository root over HTTPS (GitHub Pages), or use localhost for development.
 
-Future iterations: more sophisticated amp modelling, expanded pedalboard and routing, measured/user-supplied cabinet impulse responses, tuner, presets, metronome, looper and recording.
+Future iterations: more sophisticated amp modelling, expanded pedalboard and routing, measured/user-supplied cabinet impulse responses, tuner, presets, metronome, loop export and recording.
