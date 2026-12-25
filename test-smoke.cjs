@@ -32,7 +32,7 @@ class TestContext {
   createDelay(){return new Node();}
   createOscillator(){const n=new Node();n.start=()=>{};n.stop=()=>{};return n;}
 }
-const ids=['device','channel','start','stop','monitor','trim','volume','trimValue','volumeValue','message','appState','stateLabel','inputLevel','outputLevel','inputReading','outputReading','clip','rate','channels','baseLatency','outputLatency','capture','ampModel','cabModel','ampSwitch','ampStyle','rackLabel','ampDrive','ampLow','ampMid','ampHigh','ampDriveValue','ampLowValue','ampMidValue','ampHighValue','qualityMode','qualityNote','pedalModeLabel','octStatus','pedal-compressor-toggle','pedal-compressor-led','pedal-compressor-threshold','pedal-compressor-threshold-value','pedal-compressor-ratio','pedal-compressor-ratio-value','pedal-octaver-toggle','pedal-octaver-led','pedal-octaver-mix','pedal-octaver-mix-value','pedal-octaver-sub','pedal-octaver-sub-value','pedal-overdrive-toggle','pedal-overdrive-led','pedal-overdrive-drive','pedal-overdrive-drive-value','pedal-overdrive-tone','pedal-overdrive-tone-value','pedal-distortion-toggle','pedal-distortion-led','pedal-distortion-drive','pedal-distortion-drive-value','pedal-distortion-tone','pedal-distortion-tone-value','pedal-chorus-toggle','pedal-chorus-led','pedal-chorus-rate','pedal-chorus-rate-value','pedal-chorus-depth','pedal-chorus-depth-value','pedal-chorus-mix','pedal-chorus-mix-value','pedal-delay-toggle','pedal-delay-led','pedal-delay-time','pedal-delay-time-value','pedal-delay-feedback','pedal-delay-feedback-value','pedal-delay-mix','pedal-delay-mix-value','pedal-reverb-toggle','pedal-reverb-led','pedal-reverb-decay','pedal-reverb-decay-value','pedal-reverb-mix','pedal-reverb-mix-value'];
+const ids=['device','channel','start','stop','monitor','trim','volume','trimValue','volumeValue','message','appState','stateLabel','inputLevel','outputLevel','inputReading','outputReading','clip','rate','channels','baseLatency','outputLatency','capture','ampModel','cabModel','ampSwitch','ampStyle','rackLabel','ampDrive','ampLow','ampMid','ampHigh','ampDriveValue','ampLowValue','ampMidValue','ampHighValue','qualityMode','qualityNote','pedalModeLabel','octStatus','pedal-compressor-toggle','pedal-compressor-led','pedal-compressor-threshold','pedal-compressor-threshold-value','pedal-compressor-ratio','pedal-compressor-ratio-value','pedal-octaver-toggle','pedal-octaver-led','pedal-octaver-mix','pedal-octaver-mix-value','pedal-octaver-sub','pedal-octaver-sub-value','pedal-overdrive-toggle','pedal-overdrive-led','pedal-overdrive-drive','pedal-overdrive-drive-value','pedal-overdrive-tone','pedal-overdrive-tone-value','pedal-distortion-toggle','pedal-distortion-led','pedal-distortion-drive','pedal-distortion-drive-value','pedal-distortion-tone','pedal-distortion-tone-value','pedal-chorus-toggle','pedal-chorus-led','pedal-chorus-rate','pedal-chorus-rate-value','pedal-chorus-depth','pedal-chorus-depth-value','pedal-chorus-mix','pedal-chorus-mix-value','pedal-delay-toggle','pedal-delay-led','pedal-delay-time','pedal-delay-time-value','pedal-delay-feedback','pedal-delay-feedback-value','pedal-delay-mix','pedal-delay-mix-value','pedal-reverb-toggle','pedal-reverb-led','pedal-reverb-decay','pedal-reverb-decay-value','pedal-reverb-mix','pedal-reverb-mix-value','loopStatus','loopDuration','loopPlay','loopRestart','loopClearAll','loopProgress','loopPlayhead','loop-track-0','loop-state-0','loop-record-0','loop-mute-0','loop-clear-0','loop-volume-0','loop-level-0','loop-track-1','loop-state-1','loop-record-1','loop-mute-1','loop-clear-1','loop-volume-1','loop-level-1','loop-track-2','loop-state-2','loop-record-2','loop-mute-2','loop-clear-2','loop-volume-2','loop-level-2','loop-track-3','loop-state-3','loop-record-3','loop-mute-3','loop-clear-3','loop-volume-3','loop-level-3','loop-track-4','loop-state-4','loop-record-4','loop-mute-4','loop-clear-4','loop-volume-4','loop-level-4','loop-track-5','loop-state-5','loop-record-5','loop-mute-5','loop-clear-5','loop-volume-5','loop-level-5'];
 const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
 const modes=['guitar','bass'].map(m=>{const el=new Element();el.dataset.mode=m;return el;});
 let storage={};let stopped=false;let denied=false;
@@ -66,7 +66,7 @@ const read=code=>vm.runInContext(code,runtime);
  assert.equal(read('splitter.outputs[0].index'),1);
  assert.equal(read('ampGraph.bypass.gain.value'),1);assert.equal(read('ampGraph.ampOut.gain.value'),0);
  assert.equal(read('ampGraph.shape.oversample'),'none');
- assert.equal(read('pedalGraph.octState'),'unavailable');
+ assert.equal(read('pedalGraph.octState'),'unavailable');assert.equal(read('loopEngineStatus'),'unavailable');
  for(const id of ['compressor','octaver','overdrive','distortion','chorus','delay','reverb']){assert.equal(read('pedalGraph.'+id+'.dry.gain.value'),1);assert.equal(read('pedalGraph.'+id+'.wet.gain.value'),0);}
  assert.equal(read('pedalGraph.preOut.outputs[0].target'),read('ampGraph.bypass'));
  els['pedal-overdrive-toggle'].events.click();assert.equal(read('pedalGraph.overdrive.dry.gain.value'),0);assert.equal(read('pedalGraph.overdrive.wet.gain.value'),1);
@@ -96,13 +96,16 @@ const read=code=>vm.runInContext(code,runtime);
  await els.start.events.click();
  assert.equal(els.stateLabel.textContent,'Check audio');
  assert.equal(read('context'),null);
- denied=false;TestContext.prototype.audioWorklet={addModule:async()=>{}};sandbox.window.AudioWorkletNode=class extends Node{constructor(){super();this.parameters=new Map([['subTwo',{...this.gain}]]);}};
+ denied=false;TestContext.prototype.audioWorklet={addModule:async()=>{}};sandbox.window.AudioWorkletNode=class extends Node{constructor(){super();this.parameters=new Map([['subTwo',{...this.gain}]]);this.port={onmessage:null,posted:[],postMessage(m){this.posted.push(m);}};}};
  await els.start.events.click();await Promise.resolve();
- assert.equal(read('pedalGraph.octState'),'ready');
+ assert.equal(read('pedalGraph.octState'),'ready');assert.equal(read('loopEngineStatus'),'ready');
+ assert.ok(read('guard.outputs.some(o=>o.target===loopGraph.mix)'));assert.ok(read('guard.outputs.some(o=>o.target===loopGraph.node)'));
+ assert.equal(read('loopGraph.node.outputs[0].target'),read('loopGraph.mix'));
+ els['loop-record-0'].events.click();assert.equal(read('loopGraph.node.port.posted[0].type'),'record');assert.equal(read('loopGraph.node.port.posted[0].track'),0);
  els['pedal-octaver-toggle'].events.click();assert.equal(read('pedalGraph.octaver.wet.gain.value'),.35);assert.equal(read('pedalGraph.octaver.dry.gain.value'),.65);
  els['pedal-octaver-sub'].value='50';els['pedal-octaver-sub'].events.input();assert.equal(read('pedalGraph.octNode.parameters.get("subTwo").value'),.5);
  await els.stop.events.click();
- console.log('PASS: independent settings, persistence writes, channel routing, connect, monitoring, mode-switch mute, disconnect, permission error cleanup, amp model isolation, bypass, drive, tone, cabinet routing, curve sanity and model-switch mute, quality selection, preservation of tone settings, safety mute and quality persistence, seven dry bypasses, pedal settings and independent modes, feedback caps, octaver unavailable fallback (mocked).');
+ console.log('PASS: independent settings, persistence writes, channel routing, connect, monitoring, mode-switch mute, disconnect, permission error cleanup, amp model isolation, bypass, drive, tone, cabinet routing, curve sanity and model-switch mute, quality selection, preservation of tone settings, safety mute and quality persistence, seven dry bypasses, pedal settings and independent modes, feedback caps, octaver unavailable fallback, looper routing and controls (mocked).');
 })().catch(err=>{console.error(err);process.exitCode=1;});
 
 /* Check the divider against a fixed synthetic test signal, not a musical passage. */
@@ -116,3 +119,21 @@ function dividerCheck(sub,expected){const divider=new Divider();let previous=0,t
  }assert.ok(firstSignal>=rate*.3&&firstSignal<rate*.35);assert.ok(Math.abs(transitions-expected*.7)<=2);assert.equal(maxAfterSilence,0);}
 dividerCheck(0,50);dividerCheck(1,25);
 console.log('PASS: octave-divider signal after silence, −1 and −2 octave rates, finite output, silence recovery.');
+
+/* Exact sample-clock looper tests. No musical recordings or external input. */
+let Looper;const looperScope={AudioWorkletProcessor:class{constructor(){this.port={onmessage:null,postMessage(){}};}},sampleRate:1000,Float32Array,Math,Number,Array,registerProcessor:(name,C)=>{Looper=C;}};
+vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'looper-worklet.js'),'utf8'),looperScope);
+const l=new Looper(),run=(length,value)=>{const a=new Float32Array(length).fill(value),b=new Float32Array(length);l.process([[a]],[[b]]);return b;};
+l.command({type:"record",track:0});let o=run(320,.2);assert.ok(o.every(x=>x===0));l.command({type:"finish"});assert.equal(l.length,320);assert.equal(l.tracks[0].ready,true);
+run(50,0);assert.equal(l.phase,50);l.command({type:"record",track:1});assert.equal(l.armed,1);
+run(270,.9);assert.equal(l.phase,0);assert.equal(l.armed,1);
+o=run(320,.1);assert.equal(l.tracks[1].ready,true);assert.equal(l.phase,0);assert.ok(l.tracks[1].data.every(x=>Math.abs(x-.1)<1e-6));assert.ok(o[100]>.13&&o[100]<.15);
+o=run(320,0);assert.ok(o[100]>.2&&o[100]<.22);
+l.command({type:"mute",track:0,value:true});run(3200,0);o=run(320,0);assert.ok(o[100]>.06&&o[100]<.08);
+l.command({type:"pause"});const p=l.phase;o=run(100,0);assert.equal(l.phase,p);assert.ok(o.every(x=>x===0));
+l.command({type:"restart"});assert.equal(l.phase,0);assert.equal(l.playing,true);
+l.command({type:"record",track:2});run(40,.4);l.command({type:"cancel"});assert.equal(l.tracks[2].ready,false);assert.equal(l.recording,-1);
+l.command({type:"clearAll"});assert.equal(l.length,0);assert.equal(l.tracks.filter(t=>t.ready).length,0);
+l.command({type:"record",track:0});run(100,.2);l.command({type:"finish"});assert.equal(l.length,0);assert.equal(l.recording,-1);
+l.command({type:"record",track:5});run(60000,.1);assert.equal(l.length,60000);assert.equal(l.tracks[5].ready,true);
+console.log("PASS: sample-accurate first loop, quantised layer, isolated recording, summing, mute, pause/restart, cancel, clear, minimum and maximum length.");
