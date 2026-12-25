@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#161a12">
-<title>Rockin’ Bunny Studio — Drum Bunny</title>
+<title>Rockin’ Bunny Studio — Adaptive</title>
 <style>
 :root {
   color-scheme: dark;
@@ -278,12 +278,17 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 .drum-sync{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:11px;border:1px solid #838a7c;border-radius:4px;background:#141a11;font-size:12px}.drum-sync label{display:flex;gap:8px;align-items:center;font-weight:700;color:#e1e6d3}.drum-sync input{accent-color:#b3db79;width:18px;height:18px}.drum-sync span{color:#c4c9b8;font-size:11px;line-height:1.4}
 @media(max-width:680px){.drum-heading{align-items:flex-start;flex-wrap:wrap}.drum-tempo{font-size:25px}.drum-controls,.drum-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}.drum-transport button{min-width:80px}}
 @media(max-width:340px){.drum-controls,.drum-sliders{grid-template-columns:1fr}}
+
+.learn-panel{margin-top:14px;padding:13px;border:1px solid #92998a;border-radius:4px;background:linear-gradient(180deg,#31382b,#10170f);box-shadow:inset 0 1px 0 #ffffff17}
+.learn-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.learn-head strong{font-size:15px;color:#e5e9d1}.learn-head .note{margin:5px 0 0}.learn-actions{display:flex;gap:7px;flex-shrink:0}.learn-actions .btn{min-height:44px;font-size:12px}.learn-actions .active{background:#713e31;color:#ffddbe;border-color:#ffc18c}
+.learn-grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-top:13px}.learn-step{display:block;height:16px;border:1px solid #65715e;border-radius:2px;background:#0a0e08}.learn-step.downbeat{border-left:2px solid #aeb3a4}.learn-step.active{background:#b3db79;border-color:#def8b9;box-shadow:0 0 5px #b3db7960}
+@media(max-width:570px){.learn-head{align-items:flex-start;flex-wrap:wrap}.learn-grid{gap:3px}.learn-actions{width:100%}.learn-actions .btn{flex:1}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div class="brand"><div class="mark" aria-hidden="true">RB</div><div><h1>Rockin’ Bunny Studio</h1><p>Drum Bunny / v0.5.0</p></div></div>
+<div class="brand"><div class="mark" aria-hidden="true">RB</div><div><h1>Rockin’ Bunny Studio</h1><p>Adaptive / v0.6.0</p></div></div>
 <div class="state" id="appState" data-state="idle"><span class="dot"></span><span id="stateLabel">Offline</span></div>
 </header>
 <section class="mode-section" aria-label="Instrument">
@@ -341,7 +346,7 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 <div class="amp-knob"><div class="control-head"><label for="drumVolume">Drum level</label><output id="drumVolumeValue">32%</output></div><input id="drumVolume" type="range" min="0" max="100" step="1" value="32"></div>
 </div>
 <div class="drum-sync"><label><input id="drumSync" type="checkbox" checked> Synchronise with looper</label><span id="drumSyncNote">First loop records the selected number of bars when drums are playing.</span></div>
-<p class="note">Original synthesised drum kit. Section changes happen at the next bar; fills occur near a bar ending. Drums are mixed separately from the instrument recording input.</p>
+<div class="learn-panel"><div class="learn-head"><div><strong>Teach rhythm</strong><p id="learnStatus" class="note" role="status">Play a few clear attacks to train the selected song section.</p></div><div class="learn-actions"><button type="button" class="btn primary" id="learnStart" disabled>Teach</button><button type="button" class="btn" id="learnClear" disabled>Forget</button></div></div><div class="learn-grid" id="learnGrid" aria-label="Learned kick rhythm"><span id="learn-step-0" class="learn-step downbeat" aria-hidden="true"></span><span id="learn-step-1" class="learn-step" aria-hidden="true"></span><span id="learn-step-2" class="learn-step" aria-hidden="true"></span><span id="learn-step-3" class="learn-step" aria-hidden="true"></span><span id="learn-step-4" class="learn-step downbeat" aria-hidden="true"></span><span id="learn-step-5" class="learn-step" aria-hidden="true"></span><span id="learn-step-6" class="learn-step" aria-hidden="true"></span><span id="learn-step-7" class="learn-step" aria-hidden="true"></span><span id="learn-step-8" class="learn-step downbeat" aria-hidden="true"></span><span id="learn-step-9" class="learn-step" aria-hidden="true"></span><span id="learn-step-10" class="learn-step" aria-hidden="true"></span><span id="learn-step-11" class="learn-step" aria-hidden="true"></span><span id="learn-step-12" class="learn-step downbeat" aria-hidden="true"></span><span id="learn-step-13" class="learn-step" aria-hidden="true"></span><span id="learn-step-14" class="learn-step" aria-hidden="true"></span><span id="learn-step-15" class="learn-step" aria-hidden="true"></span></div><p class="note">Experimental: detects note attacks and estimates tempo, then creates a kick rhythm for the selected section. It does not recognise chords or copy your melody. Use distinct single notes or muted strums.</p></div><p class="note">Original synthesised drum kit. Section changes happen at the next bar; fills occur near a bar ending. Drums are mixed separately from the instrument recording input.</p>
 </section><section class="panel looper-panel" aria-labelledby="looper-title">
 <h2 id="looper-title">Loop station <small>6 synced tracks</small></h2>
 <div class="loop-top"><div class="loop-clock"><span id="loopStatus" role="status">Connect audio to activate the looper.</span><strong id="loopDuration">00.0 s</strong></div><div class="loop-transport"><button type="button" class="btn primary" id="loopPlay" disabled>Play</button><button type="button" class="btn" id="loopRestart" disabled>Restart</button><button type="button" class="btn loop-clear" id="loopClearAll" disabled>Clear all</button></div></div>
@@ -386,7 +391,7 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 <p class="safety"><strong>Before unmuting:</strong> use headphones connected to the interface and set its headphone volume low. Disable hardware direct monitoring when checking the browser’s processed path, otherwise you may hear the dry signal twice. Avoid loudspeakers and acoustic feedback.</p>
 </section>
 </div>
-<div class="footer"><span>Local audio only · No recording or upload</span><span>OPERATION 005</span></div>
+<div class="footer"><span>Local audio only · No recording or upload</span><span>OPERATION 006</span></div>
 </main>
 <script>
 "use strict";
@@ -571,16 +576,16 @@ function clearPedals(){if(pedalGraph?.osc){try{pedalGraph.osc.stop();}catch{}}pe
 
 
 /* OP005: generated drum accompaniment on the shared looper worklet clock. */
-const drummerUI={play:$("drumPlay"),fill:$("drumFill"),status:$("drumStatus"),bpmRead:$("drumBpmRead"),bpm:$("drumBpm"),bpmValue:$("drumBpmValue"),style:$("drumStyle"),section:$("drumSection"),bars:$("drumBars"),sync:$("drumSync"),syncNote:$("drumSyncNote"),intensity:$("drumIntensity"),intensityValue:$("drumIntensityValue"),volume:$("drumVolume"),volumeValue:$("drumVolumeValue"),tap:$("drumTap")};
-const drumDefaults=()=>({enabled:false,bpm:120,effectiveBpm:120,style:"rock",section:"verse",queued:null,intensity:.55,volume:.32,sync:true,bars:2,fill:false,playing:false});
+const drummerUI={play:$("drumPlay"),fill:$("drumFill"),status:$("drumStatus"),bpmRead:$("drumBpmRead"),bpm:$("drumBpm"),bpmValue:$("drumBpmValue"),style:$("drumStyle"),section:$("drumSection"),bars:$("drumBars"),sync:$("drumSync"),syncNote:$("drumSyncNote"),intensity:$("drumIntensity"),intensityValue:$("drumIntensityValue"),volume:$("drumVolume"),volumeValue:$("drumVolumeValue"),tap:$("drumTap"),learnStart:$("learnStart"),learnClear:$("learnClear"),learnStatus:$("learnStatus"),learnSteps:Array.from({length:16},(_,i)=>$("learn-step-"+i))};
+const drumDefaults=()=>({enabled:false,bpm:120,effectiveBpm:120,style:"rock",section:"verse",queued:null,intensity:.55,volume:.32,sync:true,bars:2,fill:false,learning:false,learnCount:0,learnMessage:'Play a rhythm to teach the selected section.',learned:[],learnedSections:[],playing:false});
 let lastTap=0,tapIntervals=[];
 function drumSend(type,value){loopSend({type:"drum:"+type,value});}
 function refreshDrummer(){
  const d=loopState.drums||drumDefaults(),ready=loopEngineStatus==="ready",pending=loopState.armed>=0||loopState.recording>=0,locked=d.sync&&loopState.length>0;
- drummerUI.play.disabled=!ready;drummerUI.play.textContent=d.enabled?"Stop drums":"Start drums";drummerUI.fill.disabled=!ready||!d.enabled;drummerUI.fill.textContent=d.fill?"Fill queued":"Fill";
+ drummerUI.play.disabled=!ready||d.learning;drummerUI.play.textContent=d.enabled?"Stop drums":"Start drums";drummerUI.fill.disabled=!ready||!d.enabled;drummerUI.fill.textContent=d.fill?"Fill queued":"Fill";
  drummerUI.status.textContent=loopEngineStatus==="offline"?"Connect audio to activate the drummer.":loopEngineStatus==="loading"?"Loading drummer…":loopEngineStatus==="unavailable"?"AudioWorklet unavailable.":d.enabled?(d.playing?(d.queued?"Playing "+d.section+" → "+d.queued+" at next bar":"Playing "+d.section):"Drums follow paused loop transport."):"Ready — select a style and start.";
  drummerUI.bpmRead.textContent=Math.round(d.effectiveBpm)+" BPM"+(locked?" / locked":"");
- drummerUI.bpm.disabled=!ready||pending||locked;drummerUI.tap.disabled=drummerUI.bpm.disabled;drummerUI.style.disabled=!ready;drummerUI.section.disabled=!ready;drummerUI.bars.disabled=!ready||pending;drummerUI.sync.disabled=!ready||pending;drummerUI.intensity.disabled=!ready;drummerUI.volume.disabled=!ready;
+ drummerUI.bpm.disabled=!ready||pending||locked||d.learning;drummerUI.tap.disabled=drummerUI.bpm.disabled;drummerUI.style.disabled=!ready;drummerUI.section.disabled=!ready||d.learning;drummerUI.bars.disabled=!ready||pending||d.learning;drummerUI.sync.disabled=!ready||pending||d.learning;drummerUI.intensity.disabled=!ready;drummerUI.volume.disabled=!ready;
  if(document.activeElement!==drummerUI.bpm)drummerUI.bpm.value=d.bpm;drummerUI.bpmValue.value=Math.round(d.effectiveBpm)+" BPM";
  if(document.activeElement!==drummerUI.style)drummerUI.style.value=d.style;
  if(document.activeElement!==drummerUI.section)drummerUI.section.value=d.queued||d.section;
@@ -588,10 +593,16 @@ function refreshDrummer(){
  drummerUI.sync.checked=d.sync;
  if(document.activeElement!==drummerUI.intensity)drummerUI.intensity.value=Math.round(d.intensity*100);drummerUI.intensityValue.value=Math.round(d.intensity*100)+"%";
  if(document.activeElement!==drummerUI.volume)drummerUI.volume.value=Math.round(d.volume*100);drummerUI.volumeValue.value=Math.round(d.volume*100)+"%";
+ drummerUI.learnStart.disabled=!ready||pending;drummerUI.learnStart.textContent=d.learning?"Finish teaching":"Teach";drummerUI.learnStart.classList.toggle("active",!!d.learning);
+ drummerUI.learnClear.disabled=!ready||d.learning||!(d.learned||[]).length;
+ drummerUI.learnStatus.textContent=d.learning?"Listening… "+(d.learnCount||0)+" attacks detected. Tap Finish teaching when ready.":d.learnMessage||"Teach the selected section.";
+ drummerUI.learnSteps.forEach((e,i)=>e.classList.toggle("active",(d.learned||[]).includes(i)));
  drummerUI.syncNote.textContent=locked?"Tempo follows the existing loop length; choose the number of bars.":d.sync?"First loop records the selected number of bars when drums are playing.":"Drums and loops run independently.";
 }
 drummerUI.play.addEventListener("click",()=>drumSend(loopState.drums?.enabled?"stop":"play"));
 drummerUI.fill.addEventListener("click",()=>drumSend("fill"));
+drummerUI.learnStart.addEventListener("click",()=>drumSend("learn"));
+drummerUI.learnClear.addEventListener("click",()=>drumSend("clearLearn"));
 for(const k of ["style","section"])drummerUI[k].addEventListener("change",()=>drumSend(k,drummerUI[k].value));
 drummerUI.bars.addEventListener("change",()=>drumSend("bars",Number(drummerUI.bars.value)));
 drummerUI.sync.addEventListener("change",()=>drumSend("sync",drummerUI.sync.checked));
@@ -612,7 +623,7 @@ function refreshLooper(){const s=loopState,ready=loopEngineStatus==="ready",pend
  loopUI.play.disabled=!ready||!hasLoop||pending;loopUI.play.textContent=s.playing&&hasLoop?"Pause":"Play";loopUI.restart.disabled=!ready||!hasLoop||pending;loopUI.clearAll.disabled=!ready||!loopHasAudio();
  loopUI.tracks.forEach((e,i)=>{const t=s.tracks[i],rec=s.recording===i,armed=s.armed===i,status=rec?"recording":armed?"armed":t.ready?"ready":"empty";e.card.dataset.status=status;
   e.state.textContent=rec?"Recording":armed?"Armed":t.ready?(t.muted?"Muted":"Ready"):"Empty";
-  e.record.disabled=!ready||t.ready||pending&&!rec&&!armed;e.record.textContent=rec?(hasLoop||s.targetLength?"Cancel":"Finish"):armed?"Cancel":t.ready?"Recorded":"Record";e.record.classList.toggle("active",rec||armed);
+  e.record.disabled=!ready||!!s.drums?.learning||t.ready||pending&&!rec&&!armed;e.record.textContent=rec?(hasLoop||s.targetLength?"Cancel":"Finish"):armed?"Cancel":t.ready?"Recorded":"Record";e.record.classList.toggle("active",rec||armed);
   e.mute.disabled=!ready||!t.ready;e.mute.textContent=t.muted?"Unmute":"Mute";e.mute.setAttribute("aria-pressed",String(t.muted));e.clear.disabled=!ready||!t.ready;
   e.volume.disabled=!ready||!t.ready;const vol=Math.round(t.volume*100);
   if(document.activeElement!==e.volume)e.volume.value=vol;e.level.value=vol+"%";
@@ -630,11 +641,11 @@ loopUI.tracks.forEach((e,i)=>{
 async function loadLooper(graph,ctx){
  if(!ctx.audioWorklet?.addModule||typeof window.AudioWorkletNode!=="function"){if(loopGraph===graph){loopEngineStatus="unavailable";refreshLooper();}return;}
  try{
-  await ctx.audioWorklet.addModule("./looper-worklet.js?v=0.5.0");if(loopGraph!==graph||context!==ctx)return;
-  const node=new window.AudioWorkletNode(ctx,"rbs-six-track-looper",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"});
+  await ctx.audioWorklet.addModule("./looper-worklet.js?v=0.6.0");if(loopGraph!==graph||context!==ctx)return;
+  const node=new window.AudioWorkletNode(ctx,"rbs-six-track-looper",{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"});
   node.port.onmessage=e=>{if(loopGraph!==graph||e.data?.type!=="state")return;loopState=e.data;refreshLooper();};
   node.onprocessorerror=()=>{if(loopGraph!==graph)return;loopEngineStatus="unavailable";try{node.disconnect();}catch{}refreshLooper();};
-  graph.node=node;guard.connect(node);node.connect(graph.mix);loopEngineStatus="ready";refreshLooper();
+  graph.node=node;guard.connect(node,0,0);route.connect(node,0,1);node.connect(graph.mix);loopEngineStatus="ready";refreshLooper();
  }catch(e){if(loopGraph!==graph||context!==ctx)return;loopEngineStatus="unavailable";refreshLooper();}
 }
 function createLoopGraph(){
