@@ -1,4 +1,8 @@
-# Rockin’ Bunny Studio
+# I/Cbox — ICEBOX
+
+**Built especially for Igor Ćwiek.**
+
+Independent cold-blue edition of the original Rockin’ Bunny Studio, with a circular IĆ monogram and separate settings storage. The audio engine and feature set are identical to the v0.6.0 source.
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
@@ -8,7 +12,7 @@ Teach a rhythm separately for Intro, Verse, Chorus, Bridge or Outro. Connect aud
 
 The learning engine is experimental: input strength, playing articulation and tempo ambiguity can affect results. It does not recognise chords or reconstruct the played melody, and does not generate bass accompaniment. Learned patterns are session-only. The drum/loop playback path cannot feed into the learning input or the loop record input. All processing is local.
 
-## v0.5.0 — OPERATION 005: DRUM BUNNY
+## v0.5.0 — OPERATION 005: ICEBOX DRUMMER
 
 Original 4/4 drum accompaniment with a procedural synthesised kit (kick, snare, hi-hat, open hat, tom and crash), five original genre-style groove generators, intro/verse/chorus/bridge/outro sections, bar-boundary section changes, automatic and requested fills, tempo and tap tempo, intensity and independent drum level.
 
@@ -60,7 +64,7 @@ Run the dependency-free mocked logic tests with `node test-smoke.cjs`. Real iPad
 
 ## v0.1.1 — Visual identity
 
-Olive military green, piano black, chrome and vintage typewriter typography.
+Cold blue, piano black, chrome, typewriter typography and a circular IĆ monogram.
 
 ## v0.1.0 — OPERATION 001: FIRST SIGNAL
 
