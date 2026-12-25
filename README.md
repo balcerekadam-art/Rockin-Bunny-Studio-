@@ -2,13 +2,19 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.6.0 — OPERATION 006: ADAPTIVE DRUMMER
+
+Teach a rhythm separately for Intro, Verse, Chorus, Bridge or Outro. Connect audio, select the section and press Teach. Play distinct notes or muted strums for a few bars, then press Finish teaching (15-second automatic limit). A dry selected-input tap detects note attacks using fast/slow envelope thresholds and refractory timing, estimates a tempo on a sixteenth-note grid, and quantises attacks into an original kick pattern. If a loop already locks the tempo, the inferred pattern follows that tempo instead. Start drums to audition; Forget clears the selected section's learned kick pattern.
+
+The learning engine is experimental: input strength, playing articulation and tempo ambiguity can affect results. It does not recognise chords or reconstruct the played melody, and does not generate bass accompaniment. Learned patterns are session-only. The drum/loop playback path cannot feed into the learning input or the loop record input. All processing is local.
+
 ## v0.5.0 — OPERATION 005: DRUM BUNNY
 
 Original 4/4 drum accompaniment with a procedural synthesised kit (kick, snare, hi-hat, open hat, tom and crash), five original genre-style groove generators, intro/verse/chorus/bridge/outro sections, bar-boundary section changes, automatic and requested fills, tempo and tap tempo, intensity and independent drum level.
 
 The drum generator runs on the looper AudioWorklet's sample clock, outside the live instrument processing chain. With sync on, start drums first and record an empty track: it waits for the next bar and captures exactly the selected 1, 2, 4 or 8 bars. Additional tracks record one shared loop cycle. With an existing loop, the BPM is derived from its length and chosen bar count; loop pause also pauses synchronised drums. Turn sync off for independent operation. Drum playback never enters the loop record input.
 
-This is the initial manual band-companion mode. Instrument rhythm learning and automatic chord/bass accompaniment are not implemented yet; they are planned as separate additions. Drum timbres and groove quality are first-generation and need real iPad listening tests.
+This is the initial manual band-companion mode. Instrument rhythm learning was added in v0.6.0; automatic chord/bass accompaniment remains a future addition. Drum timbres and groove quality are first-generation and need real iPad listening tests.
 
 ## v0.4.0 — OPERATION 004: LOOP STATION
 
