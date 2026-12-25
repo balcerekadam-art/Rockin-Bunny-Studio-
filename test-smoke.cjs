@@ -74,7 +74,7 @@ const read=code=>vm.runInContext(code,runtime);
  els['pedal-delay-toggle'].events.click();assert.equal(read('pedalGraph.delay.dry.gain.value'),1);assert.equal(read('pedalGraph.delay.wet.gain.value'),.25);
  els['pedal-delay-feedback'].value='65';els['pedal-delay-feedback'].events.input();assert.equal(read('pedalGraph.echoFeedback.gain.value'),.65);
  els['pedal-reverb-toggle'].events.click();assert.ok(read('pedalGraph.comb.every(c=>c.feedback.gain.value<1)'));
- assert.equal(JSON.parse(storage['rbs.v0.3.pedalboard']).bass.overdrive.drive,7);
+ assert.equal(JSON.parse(storage['icbox.v0.3.pedalboard']).bass.overdrive.drive,7);
  els.ampSwitch.events.click();assert.equal(read('ampGraph.bypass.gain.value'),0);assert.equal(read('ampGraph.ampOut.gain.value'),1);
  assert.ok(read('ampGraph.clean.gain.value')>0);
  els.ampDrive.value='8';els.ampDrive.events.input();assert.equal(read('ampPrefs.bass.drive'),8);
@@ -83,7 +83,7 @@ const read=code=>vm.runInContext(code,runtime);
  for(const val of read('Array.from(shapeCache.values())')){assert.equal(val[2048],0);assert.ok(Array.from(val).every(x=>Number.isFinite(x)&&Math.abs(x)<=1.00001));}
 
  els.monitor.events.click();assert.equal(read('monitoring'),true);assert.ok(read('master.gain.value')>0);
- els.qualityMode.value='studio';els.qualityMode.events.change();assert.equal(read('ampGraph.shape.oversample'),'2x');assert.equal(read('pedalGraph.overdrive.shape.oversample'),'2x');assert.equal(read('master.gain.value'),0);assert.equal(read('monitoring'),false);assert.equal(storage['rbs.v0.2.quality'],'studio');
+ els.qualityMode.value='studio';els.qualityMode.events.change();assert.equal(read('ampGraph.shape.oversample'),'2x');assert.equal(read('pedalGraph.overdrive.shape.oversample'),'2x');assert.equal(read('master.gain.value'),0);assert.equal(read('monitoring'),false);assert.equal(storage['icbox.v0.2.quality'],'studio');
  assert.equal(read('ampPrefs.bass.drive'),8);assert.equal(read('ampPrefs.bass.low'),5);
  els.qualityMode.value='performance';els.qualityMode.events.change();assert.equal(read('ampGraph.shape.oversample'),'none');
  els.monitor.events.click();assert.equal(read('monitoring'),true);
