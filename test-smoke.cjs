@@ -29,7 +29,7 @@ class TestContext {
   createWaveShaper(){return new Node();}
   createBiquadFilter(){return new Node();}
 }
-const ids=['device','channel','start','stop','monitor','trim','volume','trimValue','volumeValue','message','appState','stateLabel','inputLevel','outputLevel','inputReading','outputReading','clip','rate','channels','baseLatency','outputLatency','capture','ampModel','cabModel','ampSwitch','ampStyle','rackLabel','ampDrive','ampLow','ampMid','ampHigh','ampDriveValue','ampLowValue','ampMidValue','ampHighValue'];
+const ids=['device','channel','start','stop','monitor','trim','volume','trimValue','volumeValue','message','appState','stateLabel','inputLevel','outputLevel','inputReading','outputReading','clip','rate','channels','baseLatency','outputLatency','capture','ampModel','cabModel','ampSwitch','ampStyle','rackLabel','ampDrive','ampLow','ampMid','ampHigh','ampDriveValue','ampLowValue','ampMidValue','ampHighValue','qualityMode','qualityNote'];
 const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
 const modes=['guitar','bass'].map(m=>{const el=new Element();el.dataset.mode=m;return el;});
 let storage={};let stopped=false;let denied=false;
@@ -48,6 +48,7 @@ const runtime=vm.createContext(sandbox);vm.runInContext(js,runtime);
 const read=code=>vm.runInContext(code,runtime);
 (async()=>{
  assert.equal(read('mode'),'guitar');
+ assert.equal(read('quality'),'performance');assert.equal(els.qualityMode.value,'performance');
  modes[1].events.click();
  els.trim.value='4';els.trim.events.input();
  els.volume.value='-32';els.volume.events.input();
@@ -61,6 +62,7 @@ const read=code=>vm.runInContext(code,runtime);
  assert.equal(read('master.gain.value'),0);
  assert.equal(read('splitter.outputs[0].index'),1);
  assert.equal(read('ampGraph.bypass.gain.value'),1);assert.equal(read('ampGraph.ampOut.gain.value'),0);
+ assert.equal(read('ampGraph.shape.oversample'),'none');
  els.ampSwitch.events.click();assert.equal(read('ampGraph.bypass.gain.value'),0);assert.equal(read('ampGraph.ampOut.gain.value'),1);
  assert.ok(read('ampGraph.clean.gain.value')>0);
  els.ampDrive.value='8';els.ampDrive.events.input();assert.equal(read('ampPrefs.bass.drive'),8);
@@ -69,6 +71,10 @@ const read=code=>vm.runInContext(code,runtime);
  for(const val of read('Array.from(shapeCache.values())')){assert.equal(val[2048],0);assert.ok(Array.from(val).every(x=>Number.isFinite(x)&&Math.abs(x)<=1.00001));}
 
  els.monitor.events.click();assert.equal(read('monitoring'),true);assert.ok(read('master.gain.value')>0);
+ els.qualityMode.value='studio';els.qualityMode.events.change();assert.equal(read('ampGraph.shape.oversample'),'2x');assert.equal(read('master.gain.value'),0);assert.equal(read('monitoring'),false);assert.equal(storage['rbs.v0.2.quality'],'studio');
+ assert.equal(read('ampPrefs.bass.drive'),8);assert.equal(read('ampPrefs.bass.low'),5);
+ els.qualityMode.value='performance';els.qualityMode.events.change();assert.equal(read('ampGraph.shape.oversample'),'none');
+ els.monitor.events.click();assert.equal(read('monitoring'),true);
  els.ampModel.value='valve-growl';els.ampModel.events.change();assert.equal(read('monitoring'),false);assert.equal(read('master.gain.value'),0);assert.equal(read('ampGraph.shapeModel'),'valve-growl');
  modes[0].events.click();assert.equal(read('monitoring'),false);assert.equal(read('master.gain.value'),0);assert.equal(read('ampGraph.bypass.gain.value'),1);assert.equal(read('ampPrefs.guitar.model'),'field-clean');
  modes[1].events.click();assert.equal(read('ampPrefs.bass.model'),'valve-growl');assert.equal(read('ampGraph.ampOut.gain.value'),1);
@@ -78,5 +84,5 @@ const read=code=>vm.runInContext(code,runtime);
  await els.start.events.click();
  assert.equal(els.stateLabel.textContent,'Check audio');
  assert.equal(read('context'),null);
- console.log('PASS: independent settings, persistence writes, channel routing, connect, monitoring, mode-switch mute, disconnect, permission error cleanup, amp model isolation, bypass, drive, tone, cabinet routing, curve sanity and model-switch mute (mocked).');
+ console.log('PASS: independent settings, persistence writes, channel routing, connect, monitoring, mode-switch mute, disconnect, permission error cleanup, amp model isolation, bypass, drive, tone, cabinet routing, curve sanity and model-switch mute, quality selection, preservation of tone settings, safety mute and quality persistence (mocked).');
 })().catch(err=>{console.error(err);process.exitCode=1;});
