@@ -2,6 +2,10 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.2.1 — Performance / Studio
+
+Performance is the default processing quality and runs the amp waveshaper without oversampling. Studio restores the v0.2.0 2× oversampling to reduce distortion aliasing. Both retain identical amp, tone and cabinet settings. Switching quality mutes monitoring; re-enable it to compare. Preference is saved locally. This may reduce the amp-specific processing delay, but neither option changes Safari/iPad's audio input and output buffers. Actual listening tests are needed to judge latency and sound quality.
+
 ## v0.2.0 — OPERATION 002: VALVE
 
 Six original real-time amplifier models:
