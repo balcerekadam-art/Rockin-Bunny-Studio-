@@ -2,9 +2,29 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.2.0 — OPERATION 002: VALVE
+
+Six original real-time amplifier models:
+
+| Electric guitar | Bass guitar |
+| --- | --- |
+| Field Clean | Deep Clean |
+| Iron Crunch | Valve Growl |
+| Blackout | Iron Bass |
+
+Each instrument remembers its selected model, drive, three-band tone controls, cabinet voicing and amp bypass state independently of the hardware input settings. Select a model, enable monitoring at a low headphone level and adjust drive and bass/mid/treble. Model changes mute monitoring; re-enable it to audition. The default bypass preserves the First Signal clean monitoring path. Bass amps include a parallel clean low-frequency path.
+
+The models use Web Audio filters, gain staging, asymmetric static saturation and a safety peak guard. Cabinet choices are approximate filter voicings (not measured IRs or physically accurate simulations). Amp algorithms are independent original designs, not reproductions of commercial amplifier circuits.
+
+Run the dependency-free mocked logic tests with `node test-smoke.cjs`. Real iPad audio sound quality, latency and responsiveness must be field-tested.
+
+## v0.1.1 — Visual identity
+
+Olive military green, piano black, chrome and vintage typewriter typography.
+
 ## v0.1.0 — OPERATION 001: FIRST SIGNAL
 
-This initial field-test build is a clean, mono monitoring path, not an amplifier simulator yet. Electric Guitar and Bass Guitar have independent saved input-channel, trim and master-volume settings. Everything runs locally in the browser; it does not record, transmit or store audio.
+The initial field-test build introduced a clean mono monitoring path. Electric Guitar and Bass Guitar have independent saved input-channel, trim and master-volume settings. Everything runs locally in the browser; it does not record, transmit or store audio.
 
 ### Field test (iPad / UMC22)
 
@@ -23,4 +43,4 @@ The site reports sample rate, captured channel count and available browser laten
 
 The initial app is dependency-free: HTML, CSS and Web Audio API. Host the repository root over HTTPS (GitHub Pages), or use localhost for development.
 
-Future iterations: distinct guitar and bass amp models, virtual pedalboard, cabinet responses, tuner, presets, metronome, looper and recording.
+Future iterations: more sophisticated amp modelling, virtual pedalboard, measured/user-supplied cabinet impulse responses, tuner, presets, metronome, looper and recording.
