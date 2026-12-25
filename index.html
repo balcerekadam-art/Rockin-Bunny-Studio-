@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101116">
+<title>Rockin’ Bunny Studio — First Signal</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#1b1d25;--border:#343740;--muted:#a6a8b3;--ink:#f4f4f7;--pink:#ff77b7;--green:#73e8b6;--amber:#f7ce79;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 60% 0,#27202e 0,transparent 58%),var(--bg);color:var(--ink)}button,select,input{font:inherit}button,select{min-height:48px}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:3px}button{cursor:pointer}button:disabled,select:disabled{opacity:.42;cursor:not-allowed}main{max-width:1160px;margin:auto;padding:28px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:15px}.mark{width:53px;height:53px;display:grid;place-items:center;flex:none;border:1px solid #aa547d;border-radius:16px;background:#372535;color:var(--pink);font-weight:900;font-size:23px;letter-spacing:-.08em;box-shadow:inset 0 0 14px #b74f7830}.brand h1{font-size:clamp(20px,4vw,27px);letter-spacing:-.055em;line-height:1.04;margin:0}.brand p,.sub{color:var(--muted);font-size:12px;margin:6px 0 0}.state{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;white-space:nowrap;line-height:1.3}.dot{width:10px;height:10px;background:#838590;border-radius:50%;box-shadow:0 0 8px #000}.state[data-state="live"] .dot{background:var(--green);box-shadow:0 0 10px #73e8b677}.state[data-state="warn"] .dot{background:var(--amber)}
+.mode-section{margin-bottom:18px}.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mode{padding:16px 18px;text-align:left;background:#1a1b22;color:var(--ink);border:1px solid var(--border);border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.mode[aria-pressed="true"]{border:1px solid var(--pink);background:linear-gradient(115deg,#3b2736,#20212a);box-shadow:0 0 0 1px #ff77b722}.mode strong{display:block;font-size:19px;letter-spacing:-.03em}.mode span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.mode i{font-style:normal;color:var(--pink);font-size:24px}.mode[aria-pressed="false"] i{color:#777984}.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.panel{padding:20px;border-radius:16px;background:linear-gradient(155deg,#20222b,#181a21);border:1px solid var(--border);box-shadow:0 8px 26px #0002;min-width:0}.panel h2{font-size:16px;margin:0 0 19px;font-weight:700;letter-spacing:-.01em}.field{display:grid;gap:7px;margin-bottom:16px}.field label,.meter-head,.control-head{font-size:13px;color:var(--muted);font-weight:550}.field select{width:100%;border:1px solid #494b56;border-radius:8px;background:#13151b;color:var(--ink);padding:10px 12px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:1px solid #565761;background:#33353e;color:var(--ink);font-weight:700;border-radius:9px;padding:12px 10px}.btn.primary{border-color:var(--pink);background:var(--pink);color:#25111d}.btn.mute{background:#33232e;border-color:#a7517b;color:#ffbfdc}.btn.monitoring{background:#22473d;border-color:#75ddb7;color:#b1ffdd}.note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 0 0}.status-message{min-height:38px;margin:11px 0 0;color:#d5d5df;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.status-message.warn{color:var(--amber)}
+.meter{margin:0 0 20px}.meter-head,.control-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.reading,output{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}.clip{text-align:right;font-size:11px;color:var(--muted);margin:6px 0 0;min-height:15px}.clip.active{color:#ff8585;font-weight:bold}.meter-track{height:20px;position:relative;overflow:hidden;border-radius:4px;background:#0c0e13;border:1px solid #373941}.meter-level{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,#287f5d 0%,#6be3a7 54%,#edcb67 86%,#ff7b83 99%);background-size:var(--meter-width,100%) 100%;transition:width 80ms linear}.meter-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(5% - 2px),#101116 calc(5% - 2px),#101116 5%);pointer-events:none}.scale{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:#92949f;font-variant-numeric:tabular-nums}.control{padding-top:14px;border-top:1px solid var(--border);margin-top:14px}input[type=range]{width:100%;height:28px;accent-color:var(--pink);margin:0;cursor:pointer}.diag{grid-column:1/-1}.diag h2{margin-bottom:13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:12px;border:1px solid #343740;border-radius:10px;background:#15171e;min-width:0}.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px;line-height:1.25}.stat b{font-size:17px;font-weight:650;overflow-wrap:anywhere}.safety{border-left:3px solid var(--pink);padding:0 0 0 12px;margin:15px 0 0;color:#c5c6cf;font-size:12px;line-height:1.5}.footer{display:flex;justify-content:space-between;gap:12px;margin-top:22px;font-size:11px;color:#8e909b}.footer a{color:var(--muted)}@media(max-width:680px){main{padding-top:18px}header{margin-bottom:20px}.dashboard{grid-template-columns:1fr}.diag{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.panel{padding:16px}.mode{padding:13px}.mode strong{font-size:16px}.mode span{font-size:11px}.mark{width:42px;height:42px;font-size:19px}.state{font-size:11px}.brand{gap:9px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><div class="mark" aria-hidden="true">RB</div><div><h1>Rockin’ Bunny Studio</h1><p>First Signal / v0.1.0</p></div></div>
+<div class="state" id="appState" data-state="idle"><span class="dot"></span><span id="stateLabel">Offline</span></div>
+</header>
+<section class="mode-section" aria-label="Instrument">
+<div class="mode-switch">
+<button type="button" class="mode" data-mode="guitar" aria-pressed="true"><div><strong>Electric Guitar</strong><span>Guitar signal path</span></div><i aria-hidden="true">G</i></button>
+<button type="button" class="mode" data-mode="bass" aria-pressed="false"><div><strong>Bass Guitar</strong><span>Bass signal path</span></div><i aria-hidden="true">B</i></button>
+</div>
+</section>
+<div class="dashboard">
+<section class="panel" aria-labelledby="interface-title">
+<h2 id="interface-title">Audio interface</h2>
+<div class="field"><label for="device">Input device</label><select id="device"><option value="">System default input</option></select></div>
+<div class="field"><label for="channel">Instrument input</label><select id="channel"><option value="auto">Auto / mono mix</option><option value="1">Channel 1 (left)</option><option value="2">Channel 2 (right / UMC22 instrument)</option></select></div>
+<div class="controls"><button type="button" class="btn primary" id="start">Connect audio</button><button type="button" class="btn" id="stop" disabled>Disconnect</button></div>
+<p class="status-message" role="status" id="message">Connect your interface, then allow microphone access. Monitoring starts muted.</p>
+<p class="note">Select the UMC22 if it appears. Start with Auto; if the meter is silent, try channel 2 when stereo capture is available.</p>
+</section>
+<section class="panel" aria-labelledby="monitor-title">
+<h2 id="monitor-title">Clean monitor</h2>
+<div class="meter"><div class="meter-head"><span>Input peak</span><span class="reading" id="inputReading">−∞ dBFS</span></div><div class="meter-track" aria-hidden="true"><div class="meter-level" id="inputLevel"></div></div><div class="scale"><span>−60</span><span>−45</span><span>−30</span><span>−15</span><span>0</span></div><div class="clip" id="clip">No clipping</div></div>
+<div class="meter"><div class="meter-head"><span>Output peak</span><span class="reading" id="outputReading">−∞ dBFS</span></div><div class="meter-track" aria-hidden="true"><div class="meter-level" id="outputLevel"></div></div><div class="scale"><span>−60</span><span>−45</span><span>−30</span><span>−15</span><span>0</span></div></div>
+<button type="button" class="btn mute" style="width:100%" id="monitor" disabled>Monitoring muted</button>
+<div class="control"><div class="control-head"><label for="trim">Input trim</label><output id="trimValue" for="trim">0 dB</output></div><input id="trim" type="range" min="-24" max="12" value="0" step="1"></div>
+<div class="control"><div class="control-head"><label for="volume">Master volume</label><output id="volumeValue" for="volume">−24 dB</output></div><input id="volume" type="range" min="-60" max="0" value="-24" step="1"></div>
+<p class="note">Each instrument retains its own channel, trim and volume. Changing instrument mutes monitoring.</p>
+</section>
+<section class="panel diag" aria-labelledby="diag-title">
+<h2 id="diag-title">Signal diagnostics</h2>
+<div class="stats">
+<div class="stat"><small>Sample rate</small><b id="rate">—</b></div>
+<div class="stat"><small>Captured channels</small><b id="channels">—</b></div>
+<div class="stat"><small>Audio processing latency</small><b id="baseLatency">—</b></div>
+<div class="stat"><small>Estimated output latency</small><b id="outputLatency">—</b></div>
+</div>
+<p class="note" id="capture">No active audio stream. The latency readings are browser estimates, not measured guitar-to-headphones latency.</p>
+<p class="safety"><strong>Before unmuting:</strong> use headphones connected to the interface and set its headphone volume low. Disable hardware direct monitoring when checking the browser’s processed path, otherwise you may hear the dry signal twice. Avoid loudspeakers and acoustic feedback.</p>
+</section>
+</div>
+<div class="footer"><span>Local audio only · No recording or upload</span><span>OPERATION 001</span></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const ui={device:$("device"),channel:$("channel"),start:$("start"),stop:$("stop"),monitor:$("monitor"),trim:$("trim"),volume:$("volume"),trimValue:$("trimValue"),volumeValue:$("volumeValue"),message:$("message"),state:$("appState"),stateLabel:$("stateLabel"),inputLevel:$("inputLevel"),outputLevel:$("outputLevel"),inputReading:$("inputReading"),outputReading:$("outputReading"),clip:$("clip"),rate:$("rate"),channels:$("channels"),baseLatency:$("baseLatency"),outputLatency:$("outputLatency"),capture:$("capture")};
+const defaults=()=>({channel:"auto",trim:0,volume:-24});
+const prefs={guitar:defaults(),bass:defaults()};
+let mode="guitar";
+const key="rbs.v0.1.instrument-settings";
+function clamp(v,min,max,d){return typeof v==="number"&&Number.isFinite(v)?Math.max(min,Math.min(max,v)):d;}
+try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved){for(const k of Object.keys(prefs)){const s=saved[k];if(s){prefs[k]={channel:["auto","1","2"].includes(s.channel)?s.channel:"auto",trim:clamp(s.trim,-24,12,0),volume:clamp(s.volume,-60,0,-24)};}}if(saved.mode==="guitar"||saved.mode==="bass")mode=saved.mode;}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({...prefs,mode}));}catch{}}
+let context=null,stream=null,source=null,splitter=null,route=null,inMeter=null,trim=null,guard=null,master=null,outMeter=null;
+let monitoring=false,busy=false,raf=0,clipUntil=0,channelCount=null;
+const dbGain=d=>10**(d/20);
+const formatDb=d=>Number.isFinite(d)?(d<0?"−"+Math.abs(d).toFixed(0):d.toFixed(0))+" dB":"−∞ dB";
+function message(s,warn=false){ui.message.textContent=s;ui.message.classList.toggle("warn",warn);}
+function state(s,t){ui.state.dataset.state=s;ui.stateLabel.textContent=t;}
+function syncButtons(){const active=!!stream&&!!context;ui.start.disabled=busy||(active&&context.state==="running");ui.start.textContent=active?"Resume audio":"Connect audio";ui.stop.disabled=!active||busy;ui.monitor.disabled=!active||busy||context.state!=="running";ui.device.disabled=busy||active;ui.monitor.textContent=monitoring?"Monitoring on — Mute":"Monitoring muted — Enable";ui.monitor.classList.toggle("monitoring",monitoring);ui.monitor.classList.toggle("mute",!monitoring);}
+function ramp(param,v,immediate=false){if(!context||!param)return;const t=context.currentTime;param.cancelScheduledValues(t);if(immediate)param.setValueAtTime(v,t);else param.setTargetAtTime(v,t,0.015);}
+function mute(immediate=false){monitoring=false;if(master)ramp(master.gain,0,immediate);syncButtons();}
+function updateGain(){if(trim)ramp(trim.gain,dbGain(prefs[mode].trim));if(master)ramp(master.gain,monitoring?dbGain(prefs[mode].volume):0);}
+function chooseRoute(){if(!source||!route)return;source.disconnect();splitter.disconnect();source.connect(splitter);const ch=prefs[mode].channel;if(ch==="1"||ch==="2"){splitter.connect(route,Number(ch)-1);}else{source.connect(route);}
+  if(ch==="2"&&channelCount===1)message("Input reports one channel. Channel 2 is unavailable; switch to Auto or channel 1.",true);
+  else if(stream)message("Input connected. Check the input meter before enabling monitoring.");
+}
+function refreshMode(){document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));ui.channel.value=prefs[mode].channel;ui.trim.value=prefs[mode].trim;ui.volume.value=prefs[mode].volume;ui.trimValue.value=formatDb(prefs[mode].trim);ui.volumeValue.value=formatDb(prefs[mode].volume);updateGain();}
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(mode===b.dataset.mode)return;mute(true);mode=b.dataset.mode;refreshMode();chooseRoute();save();}));
+ui.channel.addEventListener("change",()=>{mute(true);prefs[mode].channel=ui.channel.value;chooseRoute();save();});
+ui.trim.addEventListener("input",()=>{prefs[mode].trim=Number(ui.trim.value);ui.trimValue.value=formatDb(prefs[mode].trim);updateGain();save();});
+ui.volume.addEventListener("input",()=>{prefs[mode].volume=Number(ui.volume.value);ui.volumeValue.value=formatDb(prefs[mode].volume);updateGain();save();});
+function latency(n){return typeof n==="number"&&Number.isFinite(n)&&n>=0?(n*1000).toFixed(1)+" ms":"Not reported";}
+function clearDiagnostics(){for(const key of ["rate","channels","baseLatency","outputLatency"])ui[key].textContent="—";ui.capture.textContent="No active audio stream. The latency readings are browser estimates, not measured guitar-to-headphones latency.";}
+function showDiagnostics(settings,track){channelCount=typeof settings.channelCount==="number"?settings.channelCount:null;ui.channels.textContent=channelCount??"Unknown";ui.rate.textContent=context.sampleRate+" Hz";ui.baseLatency.textContent=latency(context.baseLatency);ui.outputLatency.textContent=latency(context.outputLatency);const flags=[["echoCancellation","Echo cancellation"],["noiseSuppression","Noise suppression"],["autoGainControl","Auto gain"]].map(([k,label])=>label+": "+(settings[k]===true?"on":settings[k]===false?"off":"unknown"));ui.capture.textContent=(track.label||"System input")+" · "+flags.join(" · ")+" · Output follows the OS audio route; latency is not a measured round trip.";}
+function setMeter(node,buffer,reading,level){node.getFloatTimeDomainData(buffer);let peak=0;for(let i=0;i<buffer.length;i++)peak=Math.max(peak,Math.abs(buffer[i]));const db=peak>0?20*Math.log10(peak):-Infinity;reading.textContent=(!Number.isFinite(db)?"−∞":db.toFixed(1).replace("-","−"))+" dBFS";level.style.width=Math.max(0,Math.min(100,(db+60)/60*100))+"%";level.style.backgroundSize=level.parentElement.clientWidth+"px 100%";return peak;}
+function resetMeters(){for(const id of ["input","output"]){ui[id+"Level"].style.width="0%";ui[id+"Reading"].textContent="−∞ dBFS";}clipUntil=0;ui.clip.textContent="No clipping";ui.clip.classList.remove("active");}
+function meterLoop(){if(!inMeter||!outMeter)return;const a=new Float32Array(inMeter.fftSize),b=new Float32Array(outMeter.fftSize);function draw(t){if(!inMeter||!outMeter)return;if(setMeter(inMeter,a,ui.inputReading,ui.inputLevel)>=0.98)clipUntil=t+1500;setMeter(outMeter,b,ui.outputReading,ui.outputLevel);const clipping=t<clipUntil;ui.clip.textContent=clipping?"Input clipping risk — reduce interface gain":"No clipping";ui.clip.classList.toggle("active",clipping);raf=requestAnimationFrame(draw);}raf=requestAnimationFrame(draw);}
+async function listDevices(){if(!navigator.mediaDevices?.enumerateDevices)return;try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==="audioinput");const current=ui.device.value;ui.device.replaceChildren(new Option("System default input",""));d.forEach((v,i)=>{if(v.deviceId&&v.deviceId!=="default")ui.device.add(new Option(v.label||"Audio input "+(i+1),v.deviceId));});if(Array.from(ui.device.options).some(o=>o.value===current))ui.device.value=current;}catch{}}
+function safetyCurve(){const n=4097,curve=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;curve[i]=Math.max(-0.95,Math.min(0.95,x));}return curve;}
+async function disconnect({silent=false}={}){mute(true);cancelAnimationFrame(raf);const oldContext=context,oldStream=stream;context=null;stream=null;source=splitter=route=inMeter=trim=guard=master=outMeter=null;channelCount=null;oldStream?.getTracks().forEach(t=>t.stop());if(oldContext&&oldContext.state!=="closed"){try{await oldContext.close();}catch{}}
+resetMeters();clearDiagnostics();state("idle","Offline");syncButtons();if(!silent)message("Audio disconnected. Connect again when ready.");}
+async function connect(){if(busy)return;if(context&&stream){try{await context.resume();mute();state("live","Connected");message("Audio resumed. Monitoring is muted.");}catch(e){message("Could not resume audio: "+e.message,true);}syncButtons();return;}
+if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){message("Audio input needs HTTPS and a supported browser. Open the published site in Safari.",true);return;}
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass){message("This browser does not support Web Audio.",true);return;}
+busy=true;syncButtons();state("warn","Connecting");message("Waiting for audio input permission…");
+try{context=new AudioContextClass({latencyHint:"interactive"});await context.resume();
+const constraints={channelCount:{ideal:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false};if(ui.device.value)constraints.deviceId={exact:ui.device.value};
+stream=await navigator.mediaDevices.getUserMedia({audio:constraints,video:false});
+const track=stream.getAudioTracks()[0];if(!track)throw new Error("No audio track received.");
+source=context.createMediaStreamSource(stream);splitter=context.createChannelSplitter(2);
+route=context.createGain();route.channelCount=1;route.channelCountMode="explicit";route.channelInterpretation="speakers";
+inMeter=context.createAnalyser();inMeter.fftSize=1024;
+trim=context.createGain();trim.gain.value=dbGain(prefs[mode].trim);
+guard=context.createWaveShaper();guard.curve=safetyCurve();guard.oversample="none";
+master=context.createGain();master.gain.value=0;
+outMeter=context.createAnalyser();outMeter.fftSize=1024;
+route.connect(inMeter).connect(trim).connect(guard).connect(master).connect(outMeter).connect(context.destination);
+monitoring=false;showDiagnostics(track.getSettings?track.getSettings():{},track);chooseRoute();meterLoop();
+track.addEventListener("ended",()=>{disconnect({silent:true}).then(()=>message("Audio input was removed. Reconnect your interface and try again.",true));});
+context.addEventListener("statechange",()=>{if(!context||!stream)return;if(context.state==="running"){state("live","Connected");}else{mute(true);state("warn","Suspended");message("Audio was suspended. Tap Resume audio. Monitoring is muted.",true);}syncButtons();});
+if(context.state!=="running"){try{await context.resume();}catch{}}
+state(context.state==="running"?"live":"warn",context.state==="running"?"Connected":"Suspended");if(context.state!=="running")message("Tap Resume audio. Monitoring remains muted.",true);
+await listDevices();
+}catch(e){await disconnect({silent:true});message("Unable to connect: "+(e.message||e.name||"Unknown error")+". Check interface connection and browser microphone permissions.",true);state("warn","Check audio");}
+finally{busy=false;syncButtons();}}
+ui.start.addEventListener("click",connect);ui.stop.addEventListener("click",()=>disconnect());ui.monitor.addEventListener("click",()=>{if(!stream||context?.state!=="running")return;if(monitoring){mute(true);message("Monitoring muted.");}else{monitoring=true;updateGain();syncButtons();message("Monitoring enabled. Keep the hardware headphone volume low.");}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream){mute(true);message("Monitoring muted while the app was in the background.");}});
+window.addEventListener("pagehide",()=>{if(stream||context)disconnect({silent:true});});
+navigator.mediaDevices?.addEventListener?.("devicechange",listDevices);
+refreshMode();syncButtons();listDevices();
+</script>
+</body>
+</html>
