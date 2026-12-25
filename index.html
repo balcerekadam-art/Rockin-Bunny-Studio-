@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#161a12">
-<title>Rockin’ Bunny Studio — Valve</title>
+<title>Rockin’ Bunny Studio — Stompbox</title>
 <style>
 :root {
   color-scheme: dark;
@@ -234,12 +234,33 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 .quality-row .field { margin:0; }
 .quality-row .note { margin:0;padding:0 0 5px; }
 @media(max-width:680px){.quality-row{grid-template-columns:1fr;gap:6px;}}
+
+.pedal-panel {grid-column:1/-1}
+.pedal-panel h2 {display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pedal-panel h2 small {color:#b9bea9;font-size:11px;letter-spacing:0;text-transform:none;font-weight:400}
+.pedal-chain {font-size:12px;color:#d4d9c2;line-height:1.6;margin:0 0 16px}
+.pedal-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.pedal {--pedal-coat:#393d2d;min-width:0;padding:13px;border:1px solid #aeb3a4;border-bottom-color:#62695c;border-radius:6px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(155deg,var(--pedal-coat),#151a13 58%,#0a0c09);box-shadow:0 3px 7px #0006,inset 0 1px 0 #fff2}
+.pedal-compressor{--pedal-coat:#555a51}.pedal-octaver{--pedal-coat:#414d2c}.pedal-overdrive{--pedal-coat:#56513a}.pedal-distortion{--pedal-coat:#4d3e35}.pedal-chorus{--pedal-coat:#35494b}.pedal-delay{--pedal-coat:#48483a}.pedal-reverb{--pedal-coat:#454c41}
+.pedal-head {display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;border-bottom:1px solid #848a7966}
+.pedal-head h3{margin:0;color:#f2f1e7;font-size:16px;line-height:1.2;letter-spacing:-.02em}
+.pedal-head span:not(.pedal-led){display:block;font-size:10px;color:#c0c6b6;margin-top:3px}
+.pedal-led{flex:none;width:10px;height:10px;background:#4f5548;border:1px solid #a6ac9c;border-radius:100%;margin-top:4px;box-shadow:0 0 0 3px #07090799}
+.pedal-led.active{background:#b3db79;border-color:#def8b9;box-shadow:0 0 8px #b3db79b0,0 0 0 3px #07090799}
+.pedal-control .control-head{font-size:12px;margin:0;gap:6px;align-items:center}
+.pedal-control input{display:block}
+.pedal-switch{width:100%;min-height:44px;margin-top:auto;padding:8px 6px;font-size:12px;background:linear-gradient(180deg,#555b51,#1c2119);color:#e4e6d9;border-color:#9ca295}
+.pedal-switch[aria-pressed=true]{background:linear-gradient(180deg,#c8e78f,#8ab260);color:#17210f;border-color:#dbeeb9}
+.pedal-oct-status{font-size:10px;line-height:1.4;margin:0;color:#d4dabe}
+@media(max-width:980px){.pedal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.pedal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pedal{padding:10px}.pedal-head h3{font-size:14px}.pedal-control .control-head{font-size:11px}.pedal-switch{font-size:11px}.pedal-panel h2{flex-wrap:wrap}}
+@media(max-width:340px){.pedal-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div class="brand"><div class="mark" aria-hidden="true">RB</div><div><h1>Rockin’ Bunny Studio</h1><p>Valve / v0.2.1</p></div></div>
+<div class="brand"><div class="mark" aria-hidden="true">RB</div><div><h1>Rockin’ Bunny Studio</h1><p>Stompbox / v0.3.0</p></div></div>
 <div class="state" id="appState" data-state="idle"><span class="dot"></span><span id="stateLabel">Offline</span></div>
 </header>
 <section class="mode-section" aria-label="Instrument">
@@ -263,7 +284,7 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 <div class="amp-knob"><div class="control-head"><label for="ampMid">Mid</label><output id="ampMidValue" for="ampMid">0 dB</output></div><input id="ampMid" type="range" min="-12" max="12" step=".5" value="0"><div class="knob-scale"><span>−12</span><span>+12</span></div></div>
 <div class="amp-knob"><div class="control-head"><label for="ampHigh">Treble</label><output id="ampHighValue" for="ampHigh">0 dB</output></div><input id="ampHigh" type="range" min="-12" max="12" step=".5" value="0"><div class="knob-scale"><span>−12</span><span>+12</span></div></div>
 </div>
-<div class="quality-row"><div class="field"><label for="qualityMode">Processing quality</label><select id="qualityMode"><option value="performance">Performance / low latency</option><option value="studio">Studio / 2× oversampling</option></select></div><p class="note" id="qualityNote">Performance mode disables amplifier oversampling; it cannot change the iPad's USB/audio buffering.</p></div><p class="note">Select a model, enable the amplifier, then enable monitoring. Switching amplifier or instrument mutes monitoring for safe auditioning. Speaker voicings are filter-based, not measured cabinet impulse responses.</p>
+<div class="quality-row"><div class="field"><label for="qualityMode">Processing quality</label><select id="qualityMode"><option value="performance">Performance / low latency</option><option value="studio">Studio / 2× oversampling</option></select></div><p class="note" id="qualityNote">Performance mode disables amp and drive-pedal oversampling; it cannot change the iPad's USB/audio buffering.</p></div><p class="note">Select a model, enable the amplifier, then enable monitoring. Switching amplifier or instrument mutes monitoring for safe auditioning. Speaker voicings are filter-based, not measured cabinet impulse responses.</p>
 </section>
 
 <section class="panel" aria-labelledby="interface-title">
@@ -283,7 +304,33 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 <div class="control"><div class="control-head"><label for="volume">Master volume</label><output id="volumeValue" for="volume">−24 dB</output></div><input id="volume" type="range" min="-60" max="0" value="-24" step="1"></div>
 <p class="note">Each instrument retains its own channel, trim and volume. Changing instrument mutes monitoring.</p>
 </section>
-<section class="panel diag" aria-labelledby="diag-title">
+<section class="panel pedal-panel" aria-labelledby="pedal-title">
+<h2 id="pedal-title">Stompbox rack <small id="pedalModeLabel">Guitar / 7 pedals</small></h2>
+<p class="pedal-chain">Compressor → Octaver → Overdrive → Distortion → Amplifier → Chorus → Delay → Reverb</p>
+<div class="pedal-grid"><article class="pedal pedal-compressor" aria-labelledby="pedal-compressor-title"><div class="pedal-head"><div><h3 id="pedal-compressor-title">Compressor</h3><span>Dynamics</span></div><span class="pedal-led" id="pedal-compressor-led" aria-hidden="true"></span></div>
+<div class="pedal-control"><div class="control-head"><label for="pedal-compressor-threshold">Threshold</label><output id="pedal-compressor-threshold-value" for="pedal-compressor-threshold">-24 dB</output></div><input id="pedal-compressor-threshold" type="range" min="-45" max="-5" step="1" value="-24"></div><div class="pedal-control"><div class="control-head"><label for="pedal-compressor-ratio">Ratio</label><output id="pedal-compressor-ratio-value" for="pedal-compressor-ratio">4 ×</output></div><input id="pedal-compressor-ratio" type="range" min="1" max="10" step="0.5" value="4"></div>
+
+<button type="button" class="btn pedal-switch" id="pedal-compressor-toggle" aria-pressed="false">Bypassed — Enable</button></article><article class="pedal pedal-octaver" aria-labelledby="pedal-octaver-title"><div class="pedal-head"><div><h3 id="pedal-octaver-title">Octaver</h3><span>Sub octave</span></div><span class="pedal-led" id="pedal-octaver-led" aria-hidden="true"></span></div>
+<div class="pedal-control"><div class="control-head"><label for="pedal-octaver-mix">Octave mix</label><output id="pedal-octaver-mix-value" for="pedal-octaver-mix">35 %</output></div><input id="pedal-octaver-mix" type="range" min="0" max="100" step="1" value="35"></div><div class="pedal-control"><div class="control-head"><label for="pedal-octaver-sub">−2 octave</label><output id="pedal-octaver-sub-value" for="pedal-octaver-sub">0 %</output></div><input id="pedal-octaver-sub" type="range" min="0" max="100" step="1" value="0"></div>
+<p class="pedal-oct-status" id="octStatus" role="status">Monophonic; use single notes.</p>
+<button type="button" class="btn pedal-switch" id="pedal-octaver-toggle" aria-pressed="false">Bypassed — Enable</button></article><article class="pedal pedal-overdrive" aria-labelledby="pedal-overdrive-title"><div class="pedal-head"><div><h3 id="pedal-overdrive-title">Overdrive</h3><span>Soft clip</span></div><span class="pedal-led" id="pedal-overdrive-led" aria-hidden="true"></span></div>
+<div class="pedal-control"><div class="control-head"><label for="pedal-overdrive-drive">Drive</label><output id="pedal-overdrive-drive-value" for="pedal-overdrive-drive">4</output></div><input id="pedal-overdrive-drive" type="range" min="0" max="10" step="0.1" value="4"></div><div class="pedal-control"><div class="control-head"><label for="pedal-overdrive-tone">Tone</label><output id="pedal-overdrive-tone-value" for="pedal-overdrive-tone">5</output></div><input id="pedal-overdrive-tone" type="range" min="0" max="10" step="0.1" value="5"></div>
+
+<button type="button" class="btn pedal-switch" id="pedal-overdrive-toggle" aria-pressed="false">Bypassed — Enable</button></article><article class="pedal pedal-distortion" aria-labelledby="pedal-distortion-title"><div class="pedal-head"><div><h3 id="pedal-distortion-title">Distortion</h3><span>Hard clip</span></div><span class="pedal-led" id="pedal-distortion-led" aria-hidden="true"></span></div>
+<div class="pedal-control"><div class="control-head"><label for="pedal-distortion-drive">Drive</label><output id="pedal-distortion-drive-value" for="pedal-distortion-drive">5</output></div><input id="pedal-distortion-drive" type="range" min="0" max="10" step="0.1" value="5"></div><div class="pedal-control"><div class="control-head"><label for="pedal-distortion-tone">Tone</label><output id="pedal-distortion-tone-value" for="pedal-distortion-tone">5</output></div><input id="pedal-distortion-tone" type="range" min="0" max="10" step="0.1" value="5"></div>
+
+<button type="button" class="btn pedal-switch" id="pedal-distortion-toggle" aria-pressed="false">Bypassed — Enable</button></article><article class="pedal pedal-chorus" aria-labelledby="pedal-chorus-title"><div class="pedal-head"><div><h3 id="pedal-chorus-title">Chorus</h3><span>Modulation</span></div><span class="pedal-led" id="pedal-chorus-led" aria-hidden="true"></span></div>
+<div class="pedal-control"><div class="control-head"><label for="pedal-chorus-rate">Rate</label><output id="pedal-chorus-rate-value" for="pedal-chorus-rate">0.7 Hz</output></div><input id="pedal-chorus-rate" type="range" min="0.1" max="4" step="0.1" value="0.7"></div><div class="pedal-control"><div class="control-head"><label for="pedal-chorus-depth">Depth</label><output id="pedal-chorus-depth-value" for="pedal-chorus-depth">40 %</output></div><input id="pedal-chorus-depth" type="range" min="0" max="100" step="1" value="40"></div><div class="pedal-control"><div class="control-head"><label for="pedal-chorus-mix">Mix</label><output id="pedal-chorus-mix-value" for="pedal-chorus-mix">35 %</output></div><input id="pedal-chorus-mix" type="range" min="0" max="100" step="1" value="35"></div>
+
+<button type="button" class="btn pedal-switch" id="pedal-chorus-toggle" aria-pressed="false">Bypassed — Enable</button></article><article class="pedal pedal-delay" aria-labelledby="pedal-delay-title"><div class="pedal-head"><div><h3 id="pedal-delay-title">Delay</h3><span>Echo</span></div><span class="pedal-led" id="pedal-delay-led" aria-hidden="true"></span></div>
+<div class="pedal-control"><div class="control-head"><label for="pedal-delay-time">Time</label><output id="pedal-delay-time-value" for="pedal-delay-time">300 ms</output></div><input id="pedal-delay-time" type="range" min="60" max="750" step="5" value="300"></div><div class="pedal-control"><div class="control-head"><label for="pedal-delay-feedback">Feedback</label><output id="pedal-delay-feedback-value" for="pedal-delay-feedback">28 %</output></div><input id="pedal-delay-feedback" type="range" min="0" max="65" step="1" value="28"></div><div class="pedal-control"><div class="control-head"><label for="pedal-delay-mix">Mix</label><output id="pedal-delay-mix-value" for="pedal-delay-mix">25 %</output></div><input id="pedal-delay-mix" type="range" min="0" max="60" step="1" value="25"></div>
+
+<button type="button" class="btn pedal-switch" id="pedal-delay-toggle" aria-pressed="false">Bypassed — Enable</button></article><article class="pedal pedal-reverb" aria-labelledby="pedal-reverb-title"><div class="pedal-head"><div><h3 id="pedal-reverb-title">Reverb</h3><span>Room</span></div><span class="pedal-led" id="pedal-reverb-led" aria-hidden="true"></span></div>
+<div class="pedal-control"><div class="control-head"><label for="pedal-reverb-decay">Decay</label><output id="pedal-reverb-decay-value" for="pedal-reverb-decay">1.2 s</output></div><input id="pedal-reverb-decay" type="range" min="0.3" max="3" step="0.1" value="1.2"></div><div class="pedal-control"><div class="control-head"><label for="pedal-reverb-mix">Mix</label><output id="pedal-reverb-mix-value" for="pedal-reverb-mix">18 %</output></div><input id="pedal-reverb-mix" type="range" min="0" max="60" step="1" value="18"></div>
+
+<button type="button" class="btn pedal-switch" id="pedal-reverb-toggle" aria-pressed="false">Bypassed — Enable</button></article></div>
+<p class="note">Pedals are independently saved for guitar and bass. Bypassed pedals use the dry path; Compressor and Octaver may affect timing or tracking when enabled. The Octaver is experimental and designed for clean single notes.</p>
+</section><section class="panel diag" aria-labelledby="diag-title">
 <h2 id="diag-title">Signal diagnostics</h2>
 <div class="stats">
 <div class="stat"><small>Sample rate</small><b id="rate">—</b></div>
@@ -295,7 +342,7 @@ input[type=range]::-moz-range-thumb { width:21px;height:21px;border-radius:50%;b
 <p class="safety"><strong>Before unmuting:</strong> use headphones connected to the interface and set its headphone volume low. Disable hardware direct monitoring when checking the browser’s processed path, otherwise you may hear the dry signal twice. Avoid loudspeakers and acoustic feedback.</p>
 </section>
 </div>
-<div class="footer"><span>Local audio only · No recording or upload</span><span>OPERATION 002</span></div>
+<div class="footer"><span>Local audio only · No recording or upload</span><span>OPERATION 003</span></div>
 </main>
 <script>
 "use strict";
@@ -358,13 +405,13 @@ try{if(localStorage.getItem(qualityKey)==="studio")quality="studio";}catch{}
 function qualityOversample(){return quality==="studio"?"2x":"none";}
 function refreshQuality(){
  qualityUI.value=quality;
- qualityNote.textContent=quality==="studio"?"Studio uses 2× oversampling to reduce distortion aliasing. It may add processing delay.":"Performance disables amplifier oversampling for a lighter processing path. USB/audio buffering is unchanged.";
+ qualityNote.textContent=quality==="studio"?"Studio uses 2× oversampling to reduce distortion aliasing. It may add processing delay.":"Performance disables amp and drive-pedal oversampling for a lighter processing path. USB/audio buffering is unchanged.";
 }
 qualityUI.addEventListener("change",()=>{
  const next=qualityUI.value;
  if(!["performance","studio"].includes(next)||next===quality)return;
  mute(true);quality=next;
- if(ampGraph)ampGraph.shape.oversample=qualityOversample();
+ if(ampGraph)ampGraph.shape.oversample=qualityOversample();applyPedalQuality();
  try{localStorage.setItem(qualityKey,quality);}catch{}
  refreshQuality();if(stream)message("Processing quality changed. Monitoring is muted; enable it to compare.");
 });
@@ -382,12 +429,12 @@ function createAmpGraph(){const g={
  };
  g.bypass.gain.value=1;g.ampOut.gain.value=0;g.cabDry.gain.value=1;g.cabWet.gain.value=0;g.shape.oversample=qualityOversample();
  // Parallel bypass and processed paths rejoin before the existing peak guard.
- trim.connect(g.bypass).connect(guard);trim.connect(g.hp).connect(g.focus).connect(g.drive).connect(g.shape).connect(g.dirty).connect(g.sum);
+ pedalGraph.preOut.connect(g.bypass).connect(pedalGraph.postIn);pedalGraph.preOut.connect(g.hp).connect(g.focus).connect(g.drive).connect(g.shape).connect(g.dirty).connect(g.sum);
  g.hp.connect(g.cleanLow).connect(g.clean).connect(g.sum);
  g.sum.connect(g.dc).connect(g.low).connect(g.mid).connect(g.high);
  g.high.connect(g.cabDry).connect(g.ampOut);
  g.high.connect(g.cabHp).connect(g.cabPeak).connect(g.cabLp).connect(g.cabWet).connect(g.ampOut);
- g.ampOut.connect(guard);ampGraph=g;applyAmp(true);
+ g.ampOut.connect(pedalGraph.postIn);ampGraph=g;applyAmp(true);
 }
 function applyAmp(immediate=false){if(!ampGraph)return;const p=ampPrefs[mode],m=selectedModel(),g=ampGraph,c=CABINETS[p.cab];
  const set=(param,value)=>ramp(param,value,immediate);
@@ -414,11 +461,74 @@ ampUI.cab.addEventListener("change",()=>{if(!CABLIST[mode].includes(ampUI.cab.va
 ampUI.toggle.addEventListener("click",()=>{ampPrefs[mode].enabled=!ampPrefs[mode].enabled;refreshAmp();saveAmp();});
 for(const k of ["drive","low","mid","high"])ampUI[k].addEventListener("input",()=>{const p=ampPrefs[mode];p[k]=Number(ampUI[k].value);ampUI[k+"Value"].value=k==="drive"?p[k].toFixed(1):(p[k]>0?"+":"")+p[k].toFixed(1).replace(/\.0$/,"")+" dB";applyAmp();saveAmp();});
 
+
+/* OP003: independent, default-bypassed, original FX chain. */
+const PEDAL_DEFS=[{"id":"compressor","name":"Compressor","label":"Dynamics","desc":"Level out peaks and add sustain.","params":[{"id":"threshold","label":"Threshold","min":-45,"max":-5,"step":1,"value":-24,"unit":"dB"},{"id":"ratio","label":"Ratio","min":1,"max":10,"step":0.5,"value":4,"unit":"×"}]},{"id":"octaver","name":"Octaver","label":"Sub octave","desc":"Monophonic analogue-style octave divider.","params":[{"id":"mix","label":"Octave mix","min":0,"max":100,"step":1,"value":35,"unit":"%"},{"id":"sub","label":"−2 octave","min":0,"max":100,"step":1,"value":0,"unit":"%"}]},{"id":"overdrive","name":"Overdrive","label":"Soft clip","desc":"Warm, responsive drive.","params":[{"id":"drive","label":"Drive","min":0,"max":10,"step":0.1,"value":4,"unit":""},{"id":"tone","label":"Tone","min":0,"max":10,"step":0.1,"value":5,"unit":""}]},{"id":"distortion","name":"Distortion","label":"Hard clip","desc":"Sharper, heavier saturation.","params":[{"id":"drive","label":"Drive","min":0,"max":10,"step":0.1,"value":5,"unit":""},{"id":"tone","label":"Tone","min":0,"max":10,"step":0.1,"value":5,"unit":""}]},{"id":"chorus","name":"Chorus","label":"Modulation","desc":"A gently modulated double.","params":[{"id":"rate","label":"Rate","min":0.1,"max":4,"step":0.1,"value":0.7,"unit":"Hz"},{"id":"depth","label":"Depth","min":0,"max":100,"step":1,"value":40,"unit":"%"},{"id":"mix","label":"Mix","min":0,"max":100,"step":1,"value":35,"unit":"%"}]},{"id":"delay","name":"Delay","label":"Echo","desc":"Damped repeating echoes.","params":[{"id":"time","label":"Time","min":60,"max":750,"step":5,"value":300,"unit":"ms"},{"id":"feedback","label":"Feedback","min":0,"max":65,"step":1,"value":28,"unit":"%"},{"id":"mix","label":"Mix","min":0,"max":60,"step":1,"value":25,"unit":"%"}]},{"id":"reverb","name":"Reverb","label":"Room","desc":"A lightweight algorithmic space.","params":[{"id":"decay","label":"Decay","min":0.3,"max":3,"step":0.1,"value":1.2,"unit":"s"},{"id":"mix","label":"Mix","min":0,"max":60,"step":1,"value":18,"unit":"%"}]}];
+const pedalKey="rbs.v0.3.pedalboard";
+function pedalDefaults(){return Object.fromEntries(PEDAL_DEFS.map(d=>[d.id,{enabled:false,...Object.fromEntries(d.params.map(p=>[p.id,p.value]))}]));}
+const pedalPrefs={guitar:pedalDefaults(),bass:pedalDefaults()};
+try{const saved=JSON.parse(localStorage.getItem(pedalKey)||"null");for(const m of Object.keys(pedalPrefs))for(const d of PEDAL_DEFS){const s=saved?.[m]?.[d.id];if(!s)continue;const p=pedalPrefs[m][d.id];p.enabled=s.enabled===true;for(const c of d.params)p[c.id]=clamp(s[c.id],c.min,c.max,c.value);}}catch{}
+function savePedals(){try{localStorage.setItem(pedalKey,JSON.stringify(pedalPrefs));}catch{}}
+let pedalGraph=null;
+const pedalModeLabel=$("pedalModeLabel"),octStatus=$("octStatus");
+const pedalEls=Object.fromEntries(PEDAL_DEFS.map(d=>[d.id,{toggle:$("pedal-"+d.id+"-toggle"),led:$("pedal-"+d.id+"-led"),params:Object.fromEntries(d.params.map(p=>[p.id,{input:$("pedal-"+d.id+"-"+p.id),value:$("pedal-"+d.id+"-"+p.id+"-value")}]))}]));
+function formatPedalValue(v,unit){const n=Number(v.toFixed(2));return String(n)+(unit?" "+unit:"");}
+function refreshPedalControls(){pedalModeLabel.textContent=(mode==="bass"?"Bass":"Guitar")+" / 7 pedals";
+ for(const d of PEDAL_DEFS){const p=pedalPrefs[mode][d.id],e=pedalEls[d.id];const unavailable=d.id==="octaver"&&pedalGraph?.octState==="unavailable";const loading=d.id==="octaver"&&pedalGraph?.octState==="loading";
+  e.toggle.disabled=!!unavailable;e.toggle.setAttribute("aria-pressed",String(p.enabled&&!unavailable&&!loading));e.toggle.textContent=unavailable?"Unavailable":p.enabled?(loading?"Loading octaver…":"On — Bypass"):"Bypassed — Enable";e.led.classList.toggle("active",p.enabled&&!unavailable&&!loading);
+  for(const c of d.params){e.params[c.id].input.value=p[c.id];e.params[c.id].value.value=formatPedalValue(p[c.id],c.unit);}
+ }
+ octStatus.textContent=pedalGraph?.octState==="unavailable"?"AudioWorklet unavailable; clean bypass retained.":pedalGraph?.octState==="loading"?"Loading octave divider…": "Monophonic −1 / −2 octave divider; play single notes.";
+}
+function refreshPedals(){refreshPedalControls();applyPedals();}
+for(const d of PEDAL_DEFS){
+ const e=pedalEls[d.id];
+ e.toggle.addEventListener("click",()=>{pedalPrefs[mode][d.id].enabled=!pedalPrefs[mode][d.id].enabled;refreshPedals();savePedals();});
+ for(const c of d.params)e.params[c.id].input.addEventListener("input",()=>{const p=pedalPrefs[mode][d.id];p[c.id]=clamp(Number(e.params[c.id].input.value),c.min,c.max,c.value);e.params[c.id].value.value=formatPedalValue(p[c.id],c.unit);applyPedals();savePedals();});
+}
+/* Each pedal has a zero-buffer direct path, separate send and wet return. */
+function pedalStage(input){const s={input,output:context.createGain(),dry:context.createGain(),send:context.createGain(),wet:context.createGain()};s.dry.gain.value=1;s.send.gain.value=0;s.wet.gain.value=0;input.connect(s.dry).connect(s.output);input.connect(s.send);s.wet.connect(s.output);return s;}
+function clipCurve(hard){const n=4097,result=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;result[i]=hard?Math.max(-1,Math.min(1,x*3.0)):Math.tanh(x*2.0)/Math.tanh(2.0);}return result;}
+async function loadOctaver(g,ctx){if(!ctx.audioWorklet?.addModule||typeof window.AudioWorkletNode!=="function"){g.octState="unavailable";refreshPedalControls();return;}
+ try{await ctx.audioWorklet.addModule("./octaver-worklet.js?v=0.3.0");if(pedalGraph!==g||context!==ctx)return;
+  g.octNode=new window.AudioWorkletNode(ctx,"rbs-octave-divider",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"});
+  g.octLP2.connect(g.octNode).connect(g.octOutputHP).connect(g.octOutputLP).connect(g.octaver.wet);
+  g.octState="ready";applyPedals();refreshPedalControls();
+ }catch(e){if(pedalGraph!==g||context!==ctx)return;g.octState="unavailable";applyPedals();refreshPedalControls();}
+}
+function createPedalGraph(){
+ const g={octState:"loading",postIn:context.createGain(),osc:null,octNode:null,comb:[]};let s;
+ // Input-side compression, octave division and saturation.
+ s=g.compressor=pedalStage(trim);g.comp=context.createDynamicsCompressor();g.comp.knee.value=12;g.comp.attack.value=.003;g.comp.release.value=.15;g.compMakeup=context.createGain();g.compMakeup.gain.value=1.2;s.send.connect(g.comp).connect(g.compMakeup).connect(s.wet);
+ s=g.octaver=pedalStage(s.output);g.octHP=filter("highpass",20);g.octLP1=filter("lowpass",200);g.octLP2=filter("lowpass",200);g.octOutputHP=filter("highpass",15);g.octOutputLP=filter("lowpass",500);s.send.connect(g.octHP).connect(g.octLP1).connect(g.octLP2);
+ for(const id of ["overdrive","distortion"]){s=g[id]=pedalStage(s.output);s.drive=context.createGain();s.shape=context.createWaveShaper();s.shape.curve=clipCurve(id==="distortion");s.shape.oversample=qualityOversample();s.tone=filter("lowpass",4000);s.level=context.createGain();s.level.gain.value=id==="overdrive"?.55:.38;s.send.connect(s.drive).connect(s.shape).connect(s.tone).connect(s.level).connect(s.wet);}
+ g.preOut=s.output;
+ // Output-side chorus, delay and room; dry signal never enters a delay line.
+ s=g.chorus=pedalStage(g.postIn);g.chorusDelay=context.createDelay(.1);g.chorusDelay.delayTime.value=.015;g.osc=context.createOscillator();g.osc.type="sine";g.osc.frequency.value=.7;g.modDepth=context.createGain();g.modDepth.gain.value=.002;g.osc.connect(g.modDepth).connect(g.chorusDelay.delayTime);g.osc.start();s.send.connect(g.chorusDelay).connect(s.wet);
+ s=g.delay=pedalStage(s.output);g.echo=context.createDelay(1);g.echo.delayTime.value=.3;g.echoFeedback=context.createGain();g.echoFeedback.gain.value=.28;g.echoDamp=filter("lowpass",3800);s.send.connect(g.echo).connect(s.wet);g.echo.connect(g.echoDamp).connect(g.echoFeedback).connect(g.echo);
+ s=g.reverb=pedalStage(s.output);g.roomSum=context.createGain();g.roomSum.gain.value=.23;
+ for(const time of [.0297,.0371,.0419,.0533]){const delay=context.createDelay(.12),feedback=context.createGain(),damp=filter("lowpass",4500);delay.delayTime.value=time;feedback.gain.value=.45;s.send.connect(delay);delay.connect(damp).connect(feedback).connect(delay);delay.connect(g.roomSum);g.comb.push({time,feedback});}
+ g.roomSum.connect(s.wet);g.postOut=s.output;g.postOut.connect(guard);
+ pedalGraph=g;applyPedals(true);refreshPedalControls();void loadOctaver(g,context);
+}
+function applyPedals(immediate=false){if(!pedalGraph)return;const g=pedalGraph,p=pedalPrefs[mode],set=(param,v)=>ramp(param,v,immediate);
+ const switchStage=(id,dry,wet)=>{const s=g[id],on=p[id].enabled&&(id!=="octaver"||g.octState==="ready");set(s.dry.gain,on?dry:1);set(s.send.gain,on?1:0);set(s.wet.gain,on?wet:0);};
+ set(g.comp.threshold,p.compressor.threshold);set(g.comp.ratio,p.compressor.ratio);switchStage("compressor",0,1);
+ set(g.octHP.frequency,mode==="bass"?18:45);set(g.octLP1.frequency,mode==="bass"?185:330);set(g.octLP2.frequency,mode==="bass"?185:330);set(g.octOutputLP.frequency,mode==="bass"?340:500);
+ const mix=p.octaver.mix/100,sub=g.octNode?.parameters?.get("subTwo");if(sub)set(sub,p.octaver.sub/100);switchStage("octaver",1-mix,mix);
+ for(const id of ["overdrive","distortion"]){const s=g[id],q=p[id];set(s.drive.gain,dbGain(q.drive*(id==="overdrive"?2.0:3.0)));set(s.tone.frequency,1000*Math.pow(7,q.tone/10));switchStage(id,0,1);}
+ set(g.osc.frequency,p.chorus.rate);set(g.modDepth.gain,p.chorus.depth/100*.004);switchStage("chorus",1-p.chorus.mix/200,p.chorus.mix/100);
+ set(g.echo.delayTime,p.delay.time/1000);set(g.echoFeedback.gain,p.delay.feedback/100);switchStage("delay",1,p.delay.mix/100);
+ for(const c of g.comb)set(c.feedback.gain,Math.min(.91,Math.pow(.001,c.time/p.reverb.decay)));switchStage("reverb",1,p.reverb.mix/100);
+}
+function applyPedalQuality(){if(!pedalGraph)return;for(const id of ["overdrive","distortion"])pedalGraph[id].shape.oversample=qualityOversample();}
+function clearPedals(){if(pedalGraph?.osc){try{pedalGraph.osc.stop();}catch{}}pedalGraph=null;refreshPedalControls();}
+
 function chooseRoute(){if(!source||!route)return;source.disconnect();splitter.disconnect();source.connect(splitter);const ch=prefs[mode].channel;if(ch==="1"||ch==="2"){splitter.connect(route,Number(ch)-1);}else{source.connect(route);}
   if(ch==="2"&&channelCount===1)message("Input reports one channel. Channel 2 is unavailable; switch to Auto or channel 1.",true);
   else if(stream)message("Input connected. Check the input meter before enabling monitoring.");
 }
-function refreshMode(){document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));ui.channel.value=prefs[mode].channel;ui.trim.value=prefs[mode].trim;ui.volume.value=prefs[mode].volume;ui.trimValue.value=formatDb(prefs[mode].trim);ui.volumeValue.value=formatDb(prefs[mode].volume);updateGain();refreshAmp();}
+function refreshMode(){document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));ui.channel.value=prefs[mode].channel;ui.trim.value=prefs[mode].trim;ui.volume.value=prefs[mode].volume;ui.trimValue.value=formatDb(prefs[mode].trim);ui.volumeValue.value=formatDb(prefs[mode].volume);updateGain();refreshAmp();refreshPedals();}
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(mode===b.dataset.mode)return;mute(true);mode=b.dataset.mode;refreshMode();chooseRoute();save();}));
 ui.channel.addEventListener("change",()=>{mute(true);prefs[mode].channel=ui.channel.value;chooseRoute();save();});
 ui.trim.addEventListener("input",()=>{prefs[mode].trim=Number(ui.trim.value);ui.trimValue.value=formatDb(prefs[mode].trim);updateGain();save();});
@@ -431,7 +541,7 @@ function resetMeters(){for(const id of ["input","output"]){ui[id+"Level"].style.
 function meterLoop(){if(!inMeter||!outMeter)return;const a=new Float32Array(inMeter.fftSize),b=new Float32Array(outMeter.fftSize);function draw(t){if(!inMeter||!outMeter)return;if(setMeter(inMeter,a,ui.inputReading,ui.inputLevel)>=0.98)clipUntil=t+1500;setMeter(outMeter,b,ui.outputReading,ui.outputLevel);const clipping=t<clipUntil;ui.clip.textContent=clipping?"Input clipping risk — reduce interface gain":"No clipping";ui.clip.classList.toggle("active",clipping);raf=requestAnimationFrame(draw);}raf=requestAnimationFrame(draw);}
 async function listDevices(){if(!navigator.mediaDevices?.enumerateDevices)return;try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==="audioinput");const current=ui.device.value;ui.device.replaceChildren(new Option("System default input",""));d.forEach((v,i)=>{if(v.deviceId&&v.deviceId!=="default")ui.device.add(new Option(v.label||"Audio input "+(i+1),v.deviceId));});if(Array.from(ui.device.options).some(o=>o.value===current))ui.device.value=current;}catch{}}
 function safetyCurve(){const n=4097,curve=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;curve[i]=Math.max(-0.95,Math.min(0.95,x));}return curve;}
-async function disconnect({silent=false}={}){mute(true);cancelAnimationFrame(raf);const oldContext=context,oldStream=stream;context=null;stream=null;source=splitter=route=inMeter=trim=guard=master=outMeter=null;ampGraph=null;channelCount=null;oldStream?.getTracks().forEach(t=>t.stop());if(oldContext&&oldContext.state!=="closed"){try{await oldContext.close();}catch{}}
+async function disconnect({silent=false}={}){mute(true);cancelAnimationFrame(raf);const oldContext=context,oldStream=stream;context=null;stream=null;source=splitter=route=inMeter=trim=guard=master=outMeter=null;ampGraph=null;clearPedals();channelCount=null;oldStream?.getTracks().forEach(t=>t.stop());if(oldContext&&oldContext.state!=="closed"){try{await oldContext.close();}catch{}}
 resetMeters();clearDiagnostics();state("idle","Offline");syncButtons();if(!silent)message("Audio disconnected. Connect again when ready.");}
 async function connect(){if(busy)return;if(context&&stream){try{await context.resume();mute();state("live","Connected");message("Audio resumed. Monitoring is muted.");}catch(e){message("Could not resume audio: "+e.message,true);}syncButtons();return;}
 if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){message("Audio input needs HTTPS and a supported browser. Open the published site in Safari.",true);return;}
@@ -448,7 +558,7 @@ trim=context.createGain();trim.gain.value=dbGain(prefs[mode].trim);
 guard=context.createWaveShaper();guard.curve=safetyCurve();guard.oversample="none";
 master=context.createGain();master.gain.value=0;
 outMeter=context.createAnalyser();outMeter.fftSize=1024;
-route.connect(inMeter).connect(trim);guard.connect(master).connect(outMeter).connect(context.destination);createAmpGraph();
+route.connect(inMeter).connect(trim);guard.connect(master).connect(outMeter).connect(context.destination);createPedalGraph();createAmpGraph();
 monitoring=false;showDiagnostics(track.getSettings?track.getSettings():{},track);chooseRoute();meterLoop();
 track.addEventListener("ended",()=>{disconnect({silent:true}).then(()=>message("Audio input was removed. Reconnect your interface and try again.",true));});
 context.addEventListener("statechange",()=>{if(!context||!stream)return;if(context.state==="running"){state("live","Connected");}else{mute(true);state("warn","Suspended");message("Audio was suspended. Tap Resume audio. Monitoring is muted.",true);}syncButtons();});
