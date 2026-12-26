@@ -153,13 +153,14 @@ class RBSLooper extends AudioWorkletProcessor {
   const input=inputs[0]?.[0],dry=inputs[1]?.[0],out=outputs[0]?.[0];if(!out)return true;
   for(let n=0;n<out.length;n++){
    const x=input?.[n]??0;if(this.mobile)this.inputPeak=Math.max(this.inputPeak,Math.abs(x));let mix=0,click=0;if(this.bandEnabled)this.drums.observe(dry?.[n]??0,this);
-   if(!this.length&&this.armed>=0&&this.timedFirst&&this.countIn>0){out[n]=this.timing.click&&(!this.mobile||this.mobileGuide)?this.clickAt(this.countInTotal-this.countIn):0;this.countIn--;continue;}
+   if(!this.length&&this.armed>=0&&this.timedFirst&&this.countIn>0){out[n]=this.timing.click?this.clickAt(this.countInTotal-this.countIn):0;if(this.mobile)this.outputPeak=Math.max(this.outputPeak,Math.abs(out[n]));this.countIn--;continue;}
    if(!this.length&&this.armed>=0&&this.firstTarget&&(this.timedFirst||this.bandEnabled&&this.drums.freePos===0)){this.recording=this.armed;this.armed=-1;this.count=0;}
-   if(!this.length&&this.recording>=0&&this.timing.click)click=this.clickAt(this.count);else if(this.length&&this.playing){const capturing=this.recording>=0||(this.armed>=0&&this.phase===0);if(capturing?this.timing.click:this.timing.playClick)click=this.clickAt(this.phase);}
+   if(!this.length&&this.recording>=0&&this.timing.click)click=this.clickAt(this.count);else if(this.length&&this.playing){const capturing=this.recording>=0||(this.armed>=0&&(this.mobile||this.phase===0));if(capturing?this.timing.click:this.timing.playClick)click=this.clickAt(this.phase);}
    if(this.practicePlaying&&!this.playing&&this.recording<0&&this.armed<0){click=this.clickAt(this.practicePosition,this.practiceBeatFrames);this.practicePosition=(this.practicePosition+1)%(this.practiceBeatFrames*4);}
    const drumSample=this.bandEnabled?this.drums.render(this):0;
-   const silentCapture=this.mobile&&!this.mobileGuide&&(this.recording>=0||this.armed>=0);
-   if(!this.length&&this.recording>=0){const tr=this.tracks[this.recording];tr.data[this.count++]=x;if(this.mobile)tr.peak=Math.max(tr.peak,Math.abs(x));if(this.count>=(this.firstTarget||this.maxFrames)){this.finishFirst();}out[n]=silentCapture?0:drumSample+click;continue;}
+   // Mobile headphone guide gates backing tracks only; recording click is independent.
+   const suppressBacking=this.mobile&&!this.mobileGuide&&(this.recording>=0||this.armed>=0);
+   if(!this.length&&this.recording>=0){const tr=this.tracks[this.recording];tr.data[this.count++]=x;if(this.mobile)tr.peak=Math.max(tr.peak,Math.abs(x));if(this.count>=(this.firstTarget||this.maxFrames)){this.finishFirst();}out[n]=click+(suppressBacking?0:drumSample);if(this.mobile)this.outputPeak=Math.max(this.outputPeak,Math.abs(out[n]));continue;}
    if(this.length&&this.playing){
     if(this.armed>=0&&this.phase===0){this.recording=this.armed;this.armed=-1;this.count=0;}
     const edge=Math.min(1,this.phase/32,(this.length-1-this.phase)/32);
@@ -168,7 +169,7 @@ class RBSLooper extends AudioWorkletProcessor {
     this.phase++;
     if(this.phase>=this.length){this.phase=0;if(this.recording>=0){this.tracks[this.recording].ready=true;if(this.mobile){const tr=this.tracks[this.recording];tr.takeId=this.nextTakeId++;this.levelTrack(tr);}this.recording=-1;this.count=0;} }
    }
-   out[n]=silentCapture?0:mix+drumSample+click;if(this.mobile)this.outputPeak=Math.max(this.outputPeak,Math.abs(out[n]));
+   out[n]=click+(suppressBacking?0:mix+drumSample);if(this.mobile)this.outputPeak=Math.max(this.outputPeak,Math.abs(out[n]));
   }
   this.tick+=out.length;if(this.tick>=4096){this.tick=0;this.emit();this.inputPeak=0;this.outputPeak=0;}
   return true;

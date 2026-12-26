@@ -2,6 +2,10 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.8.3 — MOBILE RECORDING CLICK
+
+The mobile recording-click switch and click-volume slider now control count-in, free-loop capture and overdub timing independently of the headphone backing-track guide. The guide still prevents recorded backing loops from playing during capture unless explicitly enabled. With recording click on, the metronome stays audible even with the guide off; with recording click off and guide off, capture is silent. The click is not digitally mixed into the take, but a phone microphone can pick up clicks played through its own speaker; use headphones or follow the silent beat lights when a clean take is needed. The microphone release/listen mode remains unchanged. Live audio mode is unaffected.
+
 ## v0.8.2 — MOBILE LISTEN MODE
 
 - Listen (mic off) genuinely releases microphone capture: stops the MediaStream tracks and disconnects the microphone source, but keeps the audio context, worklet, six loops, originals, processed versions and WAV preparations. It restarts the existing loop with playback enabled.
