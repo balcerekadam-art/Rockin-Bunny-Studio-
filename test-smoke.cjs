@@ -33,6 +33,7 @@ class TestContext {
   createOscillator(){const n=new Node();n.start=()=>{};n.stop=()=>{};return n;}
 }
 const ids=['device','channel','start','stop','monitor','trim','volume','trimValue','volumeValue','message','appState','stateLabel','inputLevel','outputLevel','inputReading','outputReading','clip','rate','channels','baseLatency','outputLatency','capture','ampModel','cabModel','ampSwitch','ampStyle','rackLabel','ampDrive','ampLow','ampMid','ampHigh','ampDriveValue','ampLowValue','ampMidValue','ampHighValue','qualityMode','qualityNote','pedalModeLabel','octStatus','pedal-compressor-toggle','pedal-compressor-led','pedal-compressor-threshold','pedal-compressor-threshold-value','pedal-compressor-ratio','pedal-compressor-ratio-value','pedal-octaver-toggle','pedal-octaver-led','pedal-octaver-mix','pedal-octaver-mix-value','pedal-octaver-sub','pedal-octaver-sub-value','pedal-overdrive-toggle','pedal-overdrive-led','pedal-overdrive-drive','pedal-overdrive-drive-value','pedal-overdrive-tone','pedal-overdrive-tone-value','pedal-distortion-toggle','pedal-distortion-led','pedal-distortion-drive','pedal-distortion-drive-value','pedal-distortion-tone','pedal-distortion-tone-value','pedal-chorus-toggle','pedal-chorus-led','pedal-chorus-rate','pedal-chorus-rate-value','pedal-chorus-depth','pedal-chorus-depth-value','pedal-chorus-mix','pedal-chorus-mix-value','pedal-delay-toggle','pedal-delay-led','pedal-delay-time','pedal-delay-time-value','pedal-delay-feedback','pedal-delay-feedback-value','pedal-delay-mix','pedal-delay-mix-value','pedal-reverb-toggle','pedal-reverb-led','pedal-reverb-decay','pedal-reverb-decay-value','pedal-reverb-mix','pedal-reverb-mix-value','loopStatus','loopDuration','loopPlay','loopRestart','loopClearAll','loopProgress','loopPlayhead','loop-track-0','loop-state-0','loop-record-0','loop-mute-0','loop-clear-0','loop-volume-0','loop-level-0','loop-track-1','loop-state-1','loop-record-1','loop-mute-1','loop-clear-1','loop-volume-1','loop-level-1','loop-track-2','loop-state-2','loop-record-2','loop-mute-2','loop-clear-2','loop-volume-2','loop-level-2','loop-track-3','loop-state-3','loop-record-3','loop-mute-3','loop-clear-3','loop-volume-3','loop-level-3','loop-track-4','loop-state-4','loop-record-4','loop-mute-4','loop-clear-4','loop-volume-4','loop-level-4','loop-track-5','loop-state-5','loop-record-5','loop-mute-5','loop-clear-5','loop-volume-5','loop-level-5','drumPlay','drumFill','drumStatus','drumBpmRead','drumBpm','drumBpmValue','drumStyle','drumSection','drumBars','drumSync','drumSyncNote','drumIntensity','drumIntensityValue','drumVolume','drumVolumeValue','drumTap','learnStart','learnClear','learnStatus','learn-step-0','learn-step-1','learn-step-2','learn-step-3','learn-step-4','learn-step-5','learn-step-6','learn-step-7','learn-step-8','learn-step-9','learn-step-10','learn-step-11','learn-step-12','learn-step-13','learn-step-14','learn-step-15'];
+ids.push("loopMode","loopBpm","loopBars","loopCountIn","loopClick","loopTimingNote","footTrack","footAction","footRecord","footLearn","footReset","footKeys","wavSource","wavPrepare","wavSave","wavStatus","perfRecord","perfSave","perfStatus");
 const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
 const modes=['guitar','bass'].map(m=>{const el=new Element();el.dataset.mode=m;return el;});
 let storage={};let stopped=false;let denied=false;
@@ -99,13 +100,13 @@ const read=code=>vm.runInContext(code,runtime);
  denied=false;TestContext.prototype.audioWorklet={addModule:async()=>{}};sandbox.window.AudioWorkletNode=class extends Node{constructor(){super();this.parameters=new Map([['subTwo',{...this.gain}]]);this.port={onmessage:null,posted:[],postMessage(m){this.posted.push(m);}};}};
  await els.start.events.click();await Promise.resolve();
  assert.equal(read('pedalGraph.octState'),'ready');assert.equal(read('loopEngineStatus'),'ready');
- els.drumPlay.events.click();assert.equal(read('loopGraph.node.port.posted[0].type'),'drum:play');
- els.drumStyle.value='metal';els.drumStyle.events.change();assert.equal(read('loopGraph.node.port.posted[1].value'),'metal');
- assert.ok(read('route.outputs.some(o=>o.target===loopGraph.node)'));
- els.learnStart.events.click();assert.equal(read('loopGraph.node.port.posted[2].type'),'drum:learn');
+ assert.equal(read('BAND_ASSISTANT_ENABLED'),false);
+ els.drumPlay.events.click();assert.equal(read('loopGraph.node.port.posted.length'),0);
+ assert.ok(!read('route.outputs.some(o=>o.target===loopGraph.node)'));
  assert.ok(read('guard.outputs.some(o=>o.target===loopGraph.mix)'));assert.ok(read('guard.outputs.some(o=>o.target===loopGraph.node)'));
  assert.equal(read('loopGraph.node.outputs[0].target'),read('loopGraph.mix'));
- els['loop-record-0'].events.click();assert.equal(read('loopGraph.node.port.posted[3].type'),'record');assert.equal(read('loopGraph.node.port.posted[3].track'),0);
+ assert.ok(read('loopGraph.peak.outputs.some(o=>o.target===loopGraph.recorder)'));
+ els['loop-record-0'].events.click();assert.equal(read('loopGraph.node.port.posted.at(-1).type'),'record');assert.equal(read('loopGraph.node.port.posted.at(-1).track'),0);
  els['pedal-octaver-toggle'].events.click();assert.equal(read('pedalGraph.octaver.wet.gain.value'),.35);assert.equal(read('pedalGraph.octaver.dry.gain.value'),.65);
  els['pedal-octaver-sub'].value='50';els['pedal-octaver-sub'].events.input();assert.equal(read('pedalGraph.octNode.parameters.get("subTwo").value'),.5);
  await els.stop.events.click();
@@ -125,7 +126,7 @@ dividerCheck(0,50);dividerCheck(1,25);
 console.log('PASS: octave-divider signal after silence, −1 and −2 octave rates, finite output, silence recovery.');
 
 /* Exact sample-clock looper tests. No musical recordings or external input. */
-let Looper;const looperScope={AudioWorkletProcessor:class{constructor(){this.port={onmessage:null,postMessage(){}};}},sampleRate:1000,Float32Array,Math,Number,Array,registerProcessor:(name,C)=>{Looper=C;}};
+let Looper,Recorder;const looperScope={AudioWorkletProcessor:class{constructor(){this.port={onmessage:null,posted:[],postMessage(m){this.posted.push(m);}};}},sampleRate:1000,Float32Array,Math,Number,Array,registerProcessor:(name,C)=>{if(name==="rbs-six-track-looper")Looper=C;else Recorder=C;}};
 vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'looper-worklet.js'),'utf8'),looperScope);
 const l=new Looper(),run=(length,value)=>{const a=new Float32Array(length).fill(value),b=new Float32Array(length);l.process([[a]],[[b]]);return b;};
 l.command({type:"record",track:0});let o=run(320,.2);assert.ok(o.every(x=>x===0));l.command({type:"finish"});assert.equal(l.length,320);assert.equal(l.tracks[0].ready,true);
@@ -143,7 +144,7 @@ l.command({type:"record",track:5});run(60000,.1);assert.equal(l.length,60000);as
 console.log("PASS: sample-accurate first loop, quantised layer, isolated recording, summing, mute, pause/restart, cancel, clear, minimum and maximum length.");
 
 /* Original synth drummer + exact loop clock. */
-const band=new Looper(),go=(n,v=0)=>{const a=new Float32Array(n).fill(v),b=new Float32Array(n);band.process([[a]],[[b]]);return b;};
+const band=new Looper({processorOptions:{bandEnabled:true}}),go=(n,v=0)=>{const a=new Float32Array(n).fill(v),b=new Float32Array(n);band.process([[a]],[[b]]);return b;};
 band.command({type:"drum:play"});
 const drumOut=go(250);assert.ok(drumOut.some(x=>Math.abs(x)>.0001));assert.ok(drumOut.every(Number.isFinite));
 band.command({type:"record",track:0});assert.equal(band.armed,0);assert.equal(band.firstTarget,4000);
@@ -156,7 +157,7 @@ band.command({type:"clearAll"});band.command({type:"drum:bpm",value:100});band.c
 console.log("PASS: drum synthesis, exact bar recording, original input isolation, section transition, shared transport and stop/cancel.");
 
 /* Adaptive onset learning: original test pulses, not musical recordings. */
-const teacher=new Looper();
+const teacher=new Looper({processorOptions:{bandEnabled:true}});
 teacher.command({type:"drum:learn"});assert.equal(teacher.drums.learning,true);
 const practice=new Float32Array(5000),processed=new Float32Array(5000).fill(.03),result=new Float32Array(5000);
 for(let start=200;start<4800;start+=500){for(let j=0;j<90;j++)practice[start+j]=.25*Math.exp(-j/18)*(j%2?1:-1);}
@@ -167,3 +168,10 @@ teacher.command({type:"drum:section",value:"chorus"});assert.equal(teacher.drums
 teacher.command({type:"drum:learn"});teacher.process([[new Float32Array(500)],[new Float32Array(500)]],[[new Float32Array(500)]]);teacher.command({type:"drum:learn"});assert.match(teacher.drums.learnMessage,/Not enough/);
 teacher.command({type:"drum:section",value:"verse"});teacher.command({type:"drum:clearLearn"});assert.equal(teacher.drums.learned.verse,undefined);
 console.log("PASS: dry-input attack recognition, tempo estimate, section-specific learned rhythm, silence rejection and clear.");
+
+/* Timed, export and local performance capture tests. */
+const timed=new Looper();const step=(n,v)=>{const a=new Float32Array(n).fill(v),b=new Float32Array(n);timed.process([[a]],[[b]]);return b;};
+timed.command({type:"drum:play"});assert.equal(timed.drums.enabled,false);
+timed.command({type:"timing",value:{mode:"timed",bpm:120,bars:1,countIn:1,click:true}});timed.command({type:"record",track:0});assert.equal(timed.countIn,2000);assert.ok(step(2000,.9).some(x=>x!==0));assert.equal(timed.count,0);step(2000,.15);assert.equal(timed.length,2000);assert.ok(timed.tracks[0].data.every(x=>Math.abs(x-.15)<1e-6));timed.command({type:"export",track:0});let snap=timed.port.posted.findLast(m=>m.type==="export");assert.equal(snap.data.length,2000);assert.notEqual(snap.data.buffer,timed.tracks[0].data.buffer);timed.command({type:"export",track:-1});snap=timed.port.posted.findLast(m=>m.type==="export");assert.ok(Math.abs(snap.data[100]-.105)<1e-6);
+const rec=new Recorder();rec.port.onmessage({data:{type:"start"}});let silence=new Float32Array(40000).fill(1);rec.process([[new Float32Array(40000).fill(.25)]],[[silence]]);assert.ok(silence.every(x=>x===0));rec.port.onmessage({data:{type:"stop"}});const take=rec.port.posted.at(-1);assert.equal(take.frames,40000);assert.equal(take.chunks.reduce((n,c)=>n+c.length,0),40000);assert.equal(take.chunks[1][12],.25);
+console.log("PASS: parked band, timed count-in and automatic finish, isolated and mixed export, local performance recording.");

@@ -2,7 +2,15 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
-## v0.6.0 — OPERATION 006: ADAPTIVE DRUMMER
+## v0.7.0 — OPERATION 007: SESSION RECORDER
+
+- The experimental band assistant is parked: hidden, not connected to the active graph, and its worklet processing is disabled. Its implementation and tests are retained for redesign.
+- Loop station: choose Free or Hands-free / timed before the first track. Timed mode uses a 4/4 tempo, 1–8 bars, an optional 1–2 bar audible count-in and automatic sample-clock finish. Subsequent tracks are quantised to one cycle. Timing is locked while a loop exists. The optional click is not recorded into individual loops.
+- Keyboard controls: Space = record/finish selected track (cancel if timed or armed), Left/Right = select track, Enter = play/pause, R = start/stop performance recording, Escape = emergency monitor mute. Learn Key remaps each action to a keyboard or compatible keyboard-emulating footswitch; keep the page foregrounded and avoid text-field focus. No claim of native MIDI support.
+- Session recorder: prepare a mono PCM16 WAV from an isolated processed loop or a mix of unmuted tracks at their current levels, then explicitly save it to the device. Mix peaks above full scale are scaled down. Performance recording captures the live processed instrument plus loop playback before monitor volume (including audible click); up to five minutes per take. Start/stop then save the WAV. Audio is held in session memory only; no upload or permanent site storage. Save before closing/reloading. Prepared WAVs remain available until the page closes or a new file replaces them.
+- Performance mode remains the low-delay setting; disconnecting the band path removes its active work. Actual round-trip latency and physical footswitch compatibility require testing with the iPad/interface.
+
+## Archived v0.6.0 — OPERATION 006: ADAPTIVE DRUMMER (disabled in v0.7.0)
 
 Teach a rhythm separately for Intro, Verse, Chorus, Bridge or Outro. Connect audio, select the section and press Teach. Play distinct notes or muted strums for a few bars, then press Finish teaching (15-second automatic limit). A dry selected-input tap detects note attacks using fast/slow envelope thresholds and refractory timing, estimates a tempo on a sixteenth-note grid, and quantises attacks into an original kick pattern. If a loop already locks the tempo, the inferred pattern follows that tempo instead. Start drums to audition; Forget clears the selected section's learned kick pattern.
 
