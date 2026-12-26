@@ -2,6 +2,13 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.8.2 — MOBILE LISTEN MODE
+
+- Listen (mic off) genuinely releases microphone capture: stops the MediaStream tracks and disconnects the microphone source, but keeps the audio context, worklet, six loops, originals, processed versions and WAV preparations. It restarts the existing loop with playback enabled.
+- Release microphone / Enable microphone also allows independent manual switching. Re-enabling requests the microphone again and reconnects only its input to the existing session; it does not recreate or erase the looper. Recording is disabled until the microphone is enabled. If capture is interrupted, incomplete recording is cancelled but completed loops remain.
+- If the browser supports the Audio Session API, request play-and-record while recording and playback after releasing the mic, restoring auto on disconnect. The OS controls the actual speaker/earpiece/headphone routing; iPhone field testing is required.
+- The mobile playback volume is mirrored into the loop panel (up to 0 dB); the bounded quiet-take boost remains unchanged. Test speaker works with the microphone either active or released, making an A/B comparison possible. Live studio/UMC22 path remains unchanged.
+
 ## v0.8.1 — MOBILE PLAYBACK FIX
 
 Mobile microphone connection now starts playback output enabled (default −6 dB, saved independently of live instrument levels). Live microphone signal still never reaches the speakers; playback is suppressed during capture by default unless the headphone guide is enabled. The looper adds Hear recording, which enables output and restarts the finished loop, and Test speaker, a brief bounded tone to verify output routing. Diagnostics distinguish microphone peak, selected recorded-take peak, loop output and post-master phone output. Quiet microphone takes receive optional capped playback boost (up to 8×); recorded dry PCM and isolated track exports are unchanged; mix exports reflect the playback gain. If the take is almost silent, the UI recommends recording close to the microphone rather than claiming success. The live UMC22 path and its saved levels remain unchanged. Actual iPhone playback and OS routing require testing.
