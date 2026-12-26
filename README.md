@@ -2,6 +2,14 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.8.0 — OPERATION 008: CREATE ON THE RUN
+
+Select Create on the Run (microphone sketchpad) at the top, then Connect microphone. The system-default phone microphone is used with mono input (or manually select another available input); processing settings are not applied to capture. The microphone is never connected to live playback. The six-track looper supports free and timed recording, 30-second limit per loop on mobile. Timed configurations longer than 30 seconds must use fewer bars or a faster tempo. The beat lights are the default recording guide; speaker click and backing loops are suppressed during capture to reduce bleed. Enable Headphone guide only with headphones if you need audible backing or a count-in. Playback is enabled separately.
+
+Select a completed track, choose your guitar/bass amp, cabinet and pedal settings, then Apply amp & pedals. A copy of the original dry take is rendered in a separate OfflineAudioContext with an original offline monophonic octave divider, compressor, drive pedals, amplifier, cabinet, chorus, delay and finite convolution reverb. The processed version replaces only the selected playback track, preserving the original in memory. Rendering pauses loop playback; after it is ready, tap Play and enable playback. Reapply settings from the original, or Restore dry take. Delay/reverb tails are trimmed to the exact loop length. Octave tracking from microphone audio is approximate and intended for single notes.
+
+Export either an individual processed track, the original dry take (check Export original dry take), or the loop mix as a local WAV file. Recordings remain in memory; save before reloading or disconnecting. No server audio storage, no background recording. Live performance recorder is hidden in mobile mode. Disconnect before switching between live studio and mobile sketchpad. An unplugged electric guitar/bass produces only a quiet acoustic string sound that the phone microphone can capture, not a pickup-level signal; the mobile mode is an idea sketchpad rather than a replacement for the UMC22. Actual mobile browser capture, rendering, sound quality and download require field testing.
+
 ## v0.7.2 — PRACTICE METRONOME
 
 - Independent metronome: connect audio, enable monitoring and press Start click. Choose 40–220 BPM in 4/4, with accented first beat and four visual beat lamps. Use tempo in looper copies the practice BPM before the first loop. Practice works without creating a loop (including with existing loops paused); starting loop recording or playback automatically stops practice so clocks cannot overlap.
