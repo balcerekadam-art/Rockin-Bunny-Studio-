@@ -101,24 +101,28 @@ class RBSDrummer {
 
 class RBSLooper extends AudioWorkletProcessor {
  constructor(options){
-  super();this.bandEnabled=!!options?.processorOptions?.bandEnabled;this.timing={mode:"free",bpm:120,bars:2,countIn:1,click:false,playClick:false};this.countIn=0;this.countInTotal=0;this.timedLoop=false;this.timedFirst=false;this.beatFrames=Math.round(sampleRate*.5);this.clickLevel=Number.isFinite(options?.processorOptions?.clickLevel)?Math.max(0,Math.min(1,options.processorOptions.clickLevel)):.5;this.practicePlaying=false;this.practiceBpm=120;this.practiceBeatFrames=Math.round(sampleRate*.5);this.practicePosition=0;this.mobile=!!options?.processorOptions?.mobile;this.mobileGuide=this.mobile&&!!options?.processorOptions?.mobileGuide;this.nextTakeId=1;this.maxFrames=Math.floor(sampleRate*(this.mobile?30:60));this.minFrames=Math.floor(sampleRate*.25);
+  super();this.bandEnabled=!!options?.processorOptions?.bandEnabled;this.timing={mode:"free",bpm:120,bars:2,countIn:1,click:false,playClick:false};this.countIn=0;this.countInTotal=0;this.timedLoop=false;this.timedFirst=false;this.beatFrames=Math.round(sampleRate*.5);this.clickLevel=Number.isFinite(options?.processorOptions?.clickLevel)?Math.max(0,Math.min(1,options.processorOptions.clickLevel)):.5;this.practicePlaying=false;this.practiceBpm=120;this.practiceBeatFrames=Math.round(sampleRate*.5);this.practicePosition=0;this.mobile=!!options?.processorOptions?.mobile;this.mobileGuide=this.mobile&&!!options?.processorOptions?.mobileGuide;this.mobileBoost=options?.processorOptions?.mobileBoost!==false;this.inputPeak=0;this.outputPeak=0;this.nextTakeId=1;this.maxFrames=Math.floor(sampleRate*(this.mobile?30:60));this.minFrames=Math.floor(sampleRate*.25);
   this.tracks=Array.from({length:6},()=>this.empty());this.length=0;this.phase=0;this.playing=false;this.recording=-1;this.armed=-1;this.count=0;this.tick=0;this.firstTarget=0;this.drums=new RBSDrummer();
   this.port.onmessage=e=>this.command(e.data);this.emit();
  }
- empty(){return{data:null,original:null,takeId:0,processed:false,ready:false,muted:false,volume:.7,gain:.7};}
+ empty(){return{data:null,original:null,takeId:0,processed:false,peak:0,originalPeak:0,boost:1,ready:false,muted:false,volume:.7,gain:.7};}
  valid(i){return Number.isInteger(i)&&i>=0&&i<6;}
- emit(){this.port.postMessage({type:"state",length:this.length,position:this.length?this.phase:this.count,playing:this.playing,recording:this.recording,armed:this.armed,rate:sampleRate,maxFrames:this.maxFrames,targetLength:this.firstTarget,countIn:this.countIn,countInTotal:this.countInTotal,beatFrames:this.beatFrames,bars:this.length?Math.ceil(this.length/(4*this.beatFrames)):this.timedFirst?this.timing.bars:0,practicePlaying:this.practicePlaying,practiceBpm:this.practiceBpm,practiceBeatFrames:this.practiceBeatFrames,practicePosition:this.practicePosition,drums:this.drums.state(this),tracks:this.tracks.map(t=>({ready:t.ready,muted:t.muted,volume:t.volume,takeId:t.takeId,processed:t.processed}))});}
+ levelTrack(t){t.boost=t.peak>=.001?Math.max(1,Math.min(8,.65/t.peak)):1;}
+ measureTrack(t){t.peak=0;for(let i=0;i<this.length;i++)t.peak=Math.max(t.peak,Math.abs(t.data[i]));this.levelTrack(t);}
+ playbackGain(t){return this.mobile&&this.mobileBoost?t.boost:1;}
+ emit(){this.port.postMessage({type:"state",length:this.length,position:this.length?this.phase:this.count,playing:this.playing,recording:this.recording,armed:this.armed,rate:sampleRate,maxFrames:this.maxFrames,inputPeak:this.inputPeak,outputPeak:this.outputPeak,targetLength:this.firstTarget,countIn:this.countIn,countInTotal:this.countInTotal,beatFrames:this.beatFrames,bars:this.length?Math.ceil(this.length/(4*this.beatFrames)):this.timedFirst?this.timing.bars:0,practicePlaying:this.practicePlaying,practiceBpm:this.practiceBpm,practiceBeatFrames:this.practiceBeatFrames,practicePosition:this.practicePosition,drums:this.drums.state(this),tracks:this.tracks.map(t=>({ready:t.ready,muted:t.muted,volume:t.volume,takeId:t.takeId,processed:t.processed,peak:t.peak,originalPeak:t.original?t.originalPeak:t.peak,boost:this.playbackGain(t)}))});}
  clearAll(){this.tracks=Array.from({length:6},()=>this.empty());this.length=0;this.phase=0;this.playing=false;this.recording=-1;this.armed=-1;this.count=0;this.firstTarget=0;this.countIn=0;this.timedFirst=this.timedLoop=false;}
  resetIfEmpty(){if(!this.tracks.some(t=>t.ready)&&this.recording<0&&this.armed<0){this.length=0;this.phase=0;this.playing=false;this.count=0;this.timedLoop=false;}}
- finishFirst(){if(this.recording<0||this.length)return;const t=this.tracks[this.recording];if(this.count<this.minFrames){this.cancel();return;}this.length=this.count;this.timedLoop=this.timedFirst;this.timedFirst=false;this.firstTarget=0;t.ready=true;if(this.mobile)t.takeId=this.nextTakeId++;this.recording=-1;this.armed=-1;this.count=0;this.phase=0;this.playing=true;}
+ finishFirst(){if(this.recording<0||this.length)return;const t=this.tracks[this.recording];if(this.count<this.minFrames){this.cancel();return;}this.length=this.count;this.timedLoop=this.timedFirst;this.timedFirst=false;this.firstTarget=0;t.ready=true;if(this.mobile){t.takeId=this.nextTakeId++;this.levelTrack(t);}this.recording=-1;this.armed=-1;this.count=0;this.phase=0;this.playing=true;}
  cancel(){const i=this.recording>=0?this.recording:this.armed;if(i>=0){this.tracks[i].data=null;this.tracks[i].ready=false;}this.recording=-1;this.armed=-1;this.count=0;this.firstTarget=0;this.countIn=0;this.timedFirst=false;this.resetIfEmpty();}
  command(m){if(!m||typeof m!=="object")return;if(typeof m.type==="string"&&m.type.startsWith("drum:")){if(this.bandEnabled)this.drums.command(m,this);this.emit();return;}const i=m.track;
   switch(m.type){
    case "click":this.timing.click=!!m.value;this.timing.playClick=!!m.play;break;
+   case "mobileBoost":if(this.mobile)this.mobileBoost=!!m.value;break;
    case "mobileGuide":if(this.mobile)this.mobileGuide=!!m.value;break;
    case "fx:source":{const t=this.valid(i)&&this.tracks[i];if(!this.mobile||!t?.ready||this.recording>=0||this.armed>=0){this.port.postMessage({type:"fx:error",request:m.request});break;}this.playing=false;const data=(t.original||t.data).slice(0,this.length);this.port.postMessage({type:"fx:source",track:i,takeId:t.takeId,request:m.request,rate:sampleRate,data},[data.buffer]);break;}
-   case "fx:apply":{const t=this.valid(i)&&this.tracks[i];if(!this.mobile||!t?.ready||t.takeId!==m.takeId||this.recording>=0||this.armed>=0||this.playing||!(m.data instanceof Float32Array)||m.data.length!==this.length){this.port.postMessage({type:"fx:error",request:m.request});break;}if(!t.original)t.original=t.data;t.data=m.data;t.processed=true;this.port.postMessage({type:"fx:done",track:i,request:m.request});break;}
-   case "fx:restore":{const t=this.valid(i)&&this.tracks[i];if(this.mobile&&t?.ready&&t.original&&this.recording<0&&this.armed<0){this.playing=false;t.data=t.original;t.original=null;t.processed=false;}break;}
+   case "fx:apply":{const t=this.valid(i)&&this.tracks[i];if(!this.mobile||!t?.ready||t.takeId!==m.takeId||this.recording>=0||this.armed>=0||this.playing||!(m.data instanceof Float32Array)||m.data.length!==this.length){this.port.postMessage({type:"fx:error",request:m.request});break;}if(!t.original){t.original=t.data;t.originalPeak=t.peak;}t.data=m.data;t.processed=true;this.measureTrack(t);this.port.postMessage({type:"fx:done",track:i,request:m.request});break;}
+   case "fx:restore":{const t=this.valid(i)&&this.tracks[i];if(this.mobile&&t?.ready&&t.original&&this.recording<0&&this.armed<0){this.playing=false;t.data=t.original;t.original=null;t.processed=false;t.peak=t.originalPeak;this.levelTrack(t);}break;}
    case "clickLevel":if(Number.isFinite(m.value))this.clickLevel=Math.max(0,Math.min(1,m.value));break;
    case "practiceTempo":{const bpm=Math.max(40,Math.min(220,Number(m.bpm)||120));if(bpm!==this.practiceBpm){this.practiceBpm=bpm;this.practiceBeatFrames=Math.round(sampleRate*60/bpm);this.practicePosition=0;}break;}
    case "practice":if(!m.playing){this.practicePlaying=false;this.practicePosition=0;}else if(!this.playing&&this.recording<0&&this.armed<0){this.practiceBpm=Math.max(40,Math.min(220,Number(m.bpm)||120));this.practiceBeatFrames=Math.round(sampleRate*60/this.practiceBpm);this.practicePosition=0;this.practicePlaying=true;}break;
@@ -126,11 +130,11 @@ class RBSLooper extends AudioWorkletProcessor {
     if(!this.length&&this.recording<0&&this.armed<0){const t=m.value||{};this.timing={mode:t.mode==="timed"?"timed":"free",bpm:Math.max(40,Math.min(220,Number(t.bpm)||120)),bars:[1,2,4,8].includes(Number(t.bars))?Number(t.bars):2,countIn:[0,1,2].includes(Number(t.countIn))?Number(t.countIn):1,click:!!t.click,playClick:!!t.playClick};this.beatFrames=Math.round(sampleRate*60/this.timing.bpm);}break;
    case "export":
     if(this.recording>=0||this.armed>=0||!this.length){this.port.postMessage({type:"export-error"});break;}
-    {const mix=i===-1;if(!mix&&(!this.valid(i)||!this.tracks[i].ready)){this.port.postMessage({type:"export-error"});break;}const data=new Float32Array(this.length);if(mix){for(const t of this.tracks)if(t.ready&&!t.muted)for(let j=0;j<this.length;j++)data[j]+=t.data[j]*t.volume*Math.min(1,j/32,(this.length-1-j)/32);}else data.set((m.dry&&this.mobile&&this.tracks[i].original?this.tracks[i].original:this.tracks[i].data).subarray(0,this.length));this.port.postMessage({type:"export",track:i,dry:!!m.dry,rate:sampleRate,data},[data.buffer]);}break;
+    {const mix=i===-1;if(!mix&&(!this.valid(i)||!this.tracks[i].ready)){this.port.postMessage({type:"export-error"});break;}const data=new Float32Array(this.length);if(mix){for(const t of this.tracks)if(t.ready&&!t.muted)for(let j=0;j<this.length;j++)data[j]+=t.data[j]*t.volume*this.playbackGain(t)*Math.min(1,j/32,(this.length-1-j)/32);}else data.set((m.dry&&this.mobile&&this.tracks[i].original?this.tracks[i].original:this.tracks[i].data).subarray(0,this.length));this.port.postMessage({type:"export",track:i,dry:!!m.dry,rate:sampleRate,data},[data.buffer]);}break;
    case "record":
     if((this.bandEnabled&&this.drums.learning)||!this.valid(i)||this.tracks[i].ready||this.recording>=0||this.armed>=0)break;
     this.practicePlaying=false;this.practicePosition=0;this.timedFirst=!this.length&&this.timing.mode==="timed";this.firstTarget=0;if(!this.length)this.beatFrames=Math.round(sampleRate*60/this.timing.bpm);if(this.timedFirst){this.firstTarget=this.beatFrames*4*this.timing.bars;if(this.firstTarget>this.maxFrames){this.firstTarget=0;this.timedFirst=false;this.port.postMessage({type:"loop:error",message:"Timed loop exceeds the mobile 30-second limit."});break;}this.countIn=this.countInTotal=this.beatFrames*4*this.timing.countIn;}else if(!this.length&&this.bandEnabled&&this.drums.enabled&&this.drums.sync)this.firstTarget=Math.min(this.maxFrames,this.drums.barFrames*this.drums.bars);
-    this.tracks[i].data=new Float32Array(this.length||this.firstTarget||this.maxFrames);
+    this.tracks[i].peak=0;this.tracks[i].boost=1;this.tracks[i].data=new Float32Array(this.length||this.firstTarget||this.maxFrames);
     if(this.length||this.firstTarget){this.armed=i;this.playing=true;}else{this.recording=i;this.count=0;this.playing=true;}
     break;
    case "finish":if(!this.length&&this.recording>=0&&!this.firstTarget)this.finishFirst();break;
@@ -148,25 +152,25 @@ class RBSLooper extends AudioWorkletProcessor {
  process(inputs,outputs){
   const input=inputs[0]?.[0],dry=inputs[1]?.[0],out=outputs[0]?.[0];if(!out)return true;
   for(let n=0;n<out.length;n++){
-   const x=input?.[n]??0;let mix=0,click=0;if(this.bandEnabled)this.drums.observe(dry?.[n]??0,this);
+   const x=input?.[n]??0;if(this.mobile)this.inputPeak=Math.max(this.inputPeak,Math.abs(x));let mix=0,click=0;if(this.bandEnabled)this.drums.observe(dry?.[n]??0,this);
    if(!this.length&&this.armed>=0&&this.timedFirst&&this.countIn>0){out[n]=this.timing.click&&(!this.mobile||this.mobileGuide)?this.clickAt(this.countInTotal-this.countIn):0;this.countIn--;continue;}
    if(!this.length&&this.armed>=0&&this.firstTarget&&(this.timedFirst||this.bandEnabled&&this.drums.freePos===0)){this.recording=this.armed;this.armed=-1;this.count=0;}
    if(!this.length&&this.recording>=0&&this.timing.click)click=this.clickAt(this.count);else if(this.length&&this.playing){const capturing=this.recording>=0||(this.armed>=0&&this.phase===0);if(capturing?this.timing.click:this.timing.playClick)click=this.clickAt(this.phase);}
    if(this.practicePlaying&&!this.playing&&this.recording<0&&this.armed<0){click=this.clickAt(this.practicePosition,this.practiceBeatFrames);this.practicePosition=(this.practicePosition+1)%(this.practiceBeatFrames*4);}
    const drumSample=this.bandEnabled?this.drums.render(this):0;
    const silentCapture=this.mobile&&!this.mobileGuide&&(this.recording>=0||this.armed>=0);
-   if(!this.length&&this.recording>=0){this.tracks[this.recording].data[this.count++]=x;if(this.count>=(this.firstTarget||this.maxFrames)){this.finishFirst();}out[n]=silentCapture?0:drumSample+click;continue;}
+   if(!this.length&&this.recording>=0){const tr=this.tracks[this.recording];tr.data[this.count++]=x;if(this.mobile)tr.peak=Math.max(tr.peak,Math.abs(x));if(this.count>=(this.firstTarget||this.maxFrames)){this.finishFirst();}out[n]=silentCapture?0:drumSample+click;continue;}
    if(this.length&&this.playing){
     if(this.armed>=0&&this.phase===0){this.recording=this.armed;this.armed=-1;this.count=0;}
     const edge=Math.min(1,this.phase/32,(this.length-1-this.phase)/32);
-    for(const t of this.tracks){const target=t.muted?0:t.volume;t.gain+=(target-t.gain)*.008;if(t.ready)mix+=t.data[this.phase]*t.gain*edge;}
-    if(this.recording>=0){this.tracks[this.recording].data[this.phase]=x;this.count++;}
+    for(const t of this.tracks){const target=t.muted?0:t.volume*(this.mobile&&this.mobileBoost?t.boost:1);t.gain+=(target-t.gain)*.008;if(t.ready)mix+=t.data[this.phase]*t.gain*edge;}
+    if(this.recording>=0){const tr=this.tracks[this.recording];tr.data[this.phase]=x;if(this.mobile)tr.peak=Math.max(tr.peak,Math.abs(x));this.count++;}
     this.phase++;
-    if(this.phase>=this.length){this.phase=0;if(this.recording>=0){this.tracks[this.recording].ready=true;if(this.mobile)this.tracks[this.recording].takeId=this.nextTakeId++;this.recording=-1;this.count=0;} }
+    if(this.phase>=this.length){this.phase=0;if(this.recording>=0){this.tracks[this.recording].ready=true;if(this.mobile){const tr=this.tracks[this.recording];tr.takeId=this.nextTakeId++;this.levelTrack(tr);}this.recording=-1;this.count=0;} }
    }
-   out[n]=silentCapture?0:mix+drumSample+click;
+   out[n]=silentCapture?0:mix+drumSample+click;if(this.mobile)this.outputPeak=Math.max(this.outputPeak,Math.abs(out[n]));
   }
-  this.tick+=out.length;if(this.tick>=4096){this.tick=0;this.emit();}
+  this.tick+=out.length;if(this.tick>=4096){this.tick=0;this.emit();this.inputPeak=0;this.outputPeak=0;}
   return true;
  }
 }

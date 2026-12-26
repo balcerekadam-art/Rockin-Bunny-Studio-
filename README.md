@@ -2,6 +2,10 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.8.1 — MOBILE PLAYBACK FIX
+
+Mobile microphone connection now starts playback output enabled (default −6 dB, saved independently of live instrument levels). Live microphone signal still never reaches the speakers; playback is suppressed during capture by default unless the headphone guide is enabled. The looper adds Hear recording, which enables output and restarts the finished loop, and Test speaker, a brief bounded tone to verify output routing. Diagnostics distinguish microphone peak, selected recorded-take peak, loop output and post-master phone output. Quiet microphone takes receive optional capped playback boost (up to 8×); recorded dry PCM and isolated track exports are unchanged; mix exports reflect the playback gain. If the take is almost silent, the UI recommends recording close to the microphone rather than claiming success. The live UMC22 path and its saved levels remain unchanged. Actual iPhone playback and OS routing require testing.
+
 ## v0.8.0 — OPERATION 008: CREATE ON THE RUN
 
 Select Create on the Run (microphone sketchpad) at the top, then Connect microphone. The system-default phone microphone is used with mono input (or manually select another available input); processing settings are not applied to capture. The microphone is never connected to live playback. The six-track looper supports free and timed recording, 30-second limit per loop on mobile. Timed configurations longer than 30 seconds must use fewer bars or a faster tempo. The beat lights are the default recording guide; speaker click and backing loops are suppressed during capture to reduce bleed. Enable Headphone guide only with headphones if you need audible backing or a count-in. Playback is enabled separately.
