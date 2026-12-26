@@ -2,6 +2,12 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.7.2 — PRACTICE METRONOME
+
+- Independent metronome: connect audio, enable monitoring and press Start click. Choose 40–220 BPM in 4/4, with accented first beat and four visual beat lamps. Use tempo in looper copies the practice BPM before the first loop. Practice works without creating a loop (including with existing loops paused); starting loop recording or playback automatically stops practice so clocks cannot overlap.
+- Shared click volume: 0–100%, default 50%, mirrored between practice and loop-station controls, remembered locally. Louder and slightly longer click pulse, with bounded peak level and brief attack. Master monitoring volume still controls overall output. Practice, count-in, recording and playback all use the same adjustable click level. Individual loops and loop-mix WAVs still exclude the click.
+- Reverb footswitch is again the final item in its pedal card, matching the other switches. The finite-tail reverb DSP is unchanged.
+
 ## v0.7.1 — OPERATION 007: FIELD TEST FIXES
 
 - Clear and Clear all use an in-page two-tap confirmation (four seconds), avoiding the native confirmation dialog that may interrupt iPad audio. They send only a looper command; no stream, context or monitoring changes.
