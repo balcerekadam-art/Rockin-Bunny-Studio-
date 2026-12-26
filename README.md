@@ -2,6 +2,13 @@
 
 An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
 
+## v0.7.1 — OPERATION 007: FIELD TEST FIXES
+
+- Clear and Clear all use an in-page two-tap confirmation (four seconds), avoiding the native confirmation dialog that may interrupt iPad audio. They send only a looper command; no stream, context or monitoring changes.
+- Recording click now applies to both free and timed recording, count-in and overdubs; a separate playback click can be enabled independently. Both may be toggled during playback or recording. Tempo remains fixed for the session until all loops are cleared. Free loops retain their exact recorded length, so the click grid may restart mid-bar at the loop boundary.
+- Four beat LEDs, accented first beat, red recording LEDs, and current bar/beat text use the worklet sample clock state. Count-in has its own display; timed loops show current/total bars. Click is excluded from all isolated loop tracks and loop-mix WAVs; live performance WAV includes the audible click.
+- Reverb now uses a generated finite convolution room response, with no recirculating feedback delays. Wet output is bounded and the dry branch remains direct. Existing reverb enable flags are reset once; decay/mix and other pedal settings preserved. If convolution is unavailable, the pedal is bypassed. Actual chirp cause and resolution require a low-volume iPad/interface field test; mute immediately if the tone returns.
+
 ## v0.7.0 — OPERATION 007: SESSION RECORDER
 
 - The experimental band assistant is parked: hidden, not connected to the active graph, and its worklet processing is disabled. Its implementation and tests are retained for redesign.

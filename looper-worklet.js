@@ -101,27 +101,28 @@ class RBSDrummer {
 
 class RBSLooper extends AudioWorkletProcessor {
  constructor(options){
-  super();this.bandEnabled=!!options?.processorOptions?.bandEnabled;this.timing={mode:"free",bpm:120,bars:2,countIn:1,click:true};this.countIn=0;this.countInTotal=0;this.timedLoop=false;this.timedFirst=false;this.beatFrames=0;this.maxFrames=Math.floor(sampleRate*60);this.minFrames=Math.floor(sampleRate*.25);
+  super();this.bandEnabled=!!options?.processorOptions?.bandEnabled;this.timing={mode:"free",bpm:120,bars:2,countIn:1,click:false,playClick:false};this.countIn=0;this.countInTotal=0;this.timedLoop=false;this.timedFirst=false;this.beatFrames=Math.round(sampleRate*.5);this.maxFrames=Math.floor(sampleRate*60);this.minFrames=Math.floor(sampleRate*.25);
   this.tracks=Array.from({length:6},()=>this.empty());this.length=0;this.phase=0;this.playing=false;this.recording=-1;this.armed=-1;this.count=0;this.tick=0;this.firstTarget=0;this.drums=new RBSDrummer();
   this.port.onmessage=e=>this.command(e.data);this.emit();
  }
  empty(){return{data:null,ready:false,muted:false,volume:.7,gain:.7};}
  valid(i){return Number.isInteger(i)&&i>=0&&i<6;}
- emit(){this.port.postMessage({type:"state",length:this.length,position:this.length?this.phase:this.count,playing:this.playing,recording:this.recording,armed:this.armed,rate:sampleRate,targetLength:this.firstTarget,countIn:this.countIn,drums:this.drums.state(this),tracks:this.tracks.map(t=>({ready:t.ready,muted:t.muted,volume:t.volume}))});}
+ emit(){this.port.postMessage({type:"state",length:this.length,position:this.length?this.phase:this.count,playing:this.playing,recording:this.recording,armed:this.armed,rate:sampleRate,targetLength:this.firstTarget,countIn:this.countIn,countInTotal:this.countInTotal,beatFrames:this.beatFrames,bars:this.length?Math.ceil(this.length/(4*this.beatFrames)):this.timedFirst?this.timing.bars:0,drums:this.drums.state(this),tracks:this.tracks.map(t=>({ready:t.ready,muted:t.muted,volume:t.volume}))});}
  clearAll(){this.tracks=Array.from({length:6},()=>this.empty());this.length=0;this.phase=0;this.playing=false;this.recording=-1;this.armed=-1;this.count=0;this.firstTarget=0;this.countIn=0;this.timedFirst=this.timedLoop=false;}
  resetIfEmpty(){if(!this.tracks.some(t=>t.ready)&&this.recording<0&&this.armed<0){this.length=0;this.phase=0;this.playing=false;this.count=0;this.timedLoop=false;}}
  finishFirst(){if(this.recording<0||this.length)return;const t=this.tracks[this.recording];if(this.count<this.minFrames){this.cancel();return;}this.length=this.count;this.timedLoop=this.timedFirst;this.timedFirst=false;this.firstTarget=0;t.ready=true;this.recording=-1;this.armed=-1;this.count=0;this.phase=0;this.playing=true;}
  cancel(){const i=this.recording>=0?this.recording:this.armed;if(i>=0){this.tracks[i].data=null;this.tracks[i].ready=false;}this.recording=-1;this.armed=-1;this.count=0;this.firstTarget=0;this.countIn=0;this.timedFirst=false;this.resetIfEmpty();}
  command(m){if(!m||typeof m!=="object")return;if(typeof m.type==="string"&&m.type.startsWith("drum:")){if(this.bandEnabled)this.drums.command(m,this);this.emit();return;}const i=m.track;
   switch(m.type){
+   case "click":this.timing.click=!!m.value;this.timing.playClick=!!m.play;break;
    case "timing":
-    if(!this.length&&this.recording<0&&this.armed<0){const t=m.value||{};this.timing={mode:t.mode==="timed"?"timed":"free",bpm:Math.max(40,Math.min(220,Number(t.bpm)||120)),bars:[1,2,4,8].includes(Number(t.bars))?Number(t.bars):2,countIn:[0,1,2].includes(Number(t.countIn))?Number(t.countIn):1,click:!!t.click};}break;
+    if(!this.length&&this.recording<0&&this.armed<0){const t=m.value||{};this.timing={mode:t.mode==="timed"?"timed":"free",bpm:Math.max(40,Math.min(220,Number(t.bpm)||120)),bars:[1,2,4,8].includes(Number(t.bars))?Number(t.bars):2,countIn:[0,1,2].includes(Number(t.countIn))?Number(t.countIn):1,click:!!t.click,playClick:!!t.playClick};this.beatFrames=Math.round(sampleRate*60/this.timing.bpm);}break;
    case "export":
     if(this.recording>=0||this.armed>=0||!this.length){this.port.postMessage({type:"export-error"});break;}
     {const mix=i===-1;if(!mix&&(!this.valid(i)||!this.tracks[i].ready)){this.port.postMessage({type:"export-error"});break;}const data=new Float32Array(this.length);if(mix){for(const t of this.tracks)if(t.ready&&!t.muted)for(let j=0;j<this.length;j++)data[j]+=t.data[j]*t.volume*Math.min(1,j/32,(this.length-1-j)/32);}else data.set(this.tracks[i].data.subarray(0,this.length));this.port.postMessage({type:"export",track:i,rate:sampleRate,data},[data.buffer]);}break;
    case "record":
     if((this.bandEnabled&&this.drums.learning)||!this.valid(i)||this.tracks[i].ready||this.recording>=0||this.armed>=0)break;
-    this.timedFirst=!this.length&&this.timing.mode==="timed";this.firstTarget=0;if(this.timedFirst){this.beatFrames=Math.round(sampleRate*60/this.timing.bpm);this.firstTarget=Math.min(this.maxFrames,this.beatFrames*4*this.timing.bars);this.countIn=this.countInTotal=this.beatFrames*4*this.timing.countIn;}else if(!this.length&&this.bandEnabled&&this.drums.enabled&&this.drums.sync)this.firstTarget=Math.min(this.maxFrames,this.drums.barFrames*this.drums.bars);
+    this.timedFirst=!this.length&&this.timing.mode==="timed";this.firstTarget=0;if(!this.length)this.beatFrames=Math.round(sampleRate*60/this.timing.bpm);if(this.timedFirst){this.firstTarget=Math.min(this.maxFrames,this.beatFrames*4*this.timing.bars);this.countIn=this.countInTotal=this.beatFrames*4*this.timing.countIn;}else if(!this.length&&this.bandEnabled&&this.drums.enabled&&this.drums.sync)this.firstTarget=Math.min(this.maxFrames,this.drums.barFrames*this.drums.bars);
     this.tracks[i].data=new Float32Array(this.length||this.firstTarget||this.maxFrames);
     if(this.length||this.firstTarget){this.armed=i;this.playing=true;}else{this.recording=i;this.count=0;this.playing=true;}
     break;
@@ -141,9 +142,9 @@ class RBSLooper extends AudioWorkletProcessor {
   const input=inputs[0]?.[0],dry=inputs[1]?.[0],out=outputs[0]?.[0];if(!out)return true;
   for(let n=0;n<out.length;n++){
    const x=input?.[n]??0;let mix=0,click=0;if(this.bandEnabled)this.drums.observe(dry?.[n]??0,this);
-   if(!this.length&&this.armed>=0&&this.timedFirst&&this.countIn>0){out[n]=this.clickAt(this.countInTotal-this.countIn);this.countIn--;continue;}
+   if(!this.length&&this.armed>=0&&this.timedFirst&&this.countIn>0){out[n]=this.timing.click?this.clickAt(this.countInTotal-this.countIn):0;this.countIn--;continue;}
    if(!this.length&&this.armed>=0&&this.firstTarget&&(this.timedFirst||this.bandEnabled&&this.drums.freePos===0)){this.recording=this.armed;this.armed=-1;this.count=0;}
-   if(this.timing.click&&this.timedFirst&&this.recording>=0)click=this.clickAt(this.count);else if(this.timing.click&&this.timedLoop&&this.playing)click=this.clickAt(this.phase);
+   if(!this.length&&this.recording>=0&&this.timing.click)click=this.clickAt(this.count);else if(this.length&&this.playing){const capturing=this.recording>=0||(this.armed>=0&&this.phase===0);if(capturing?this.timing.click:this.timing.playClick)click=this.clickAt(this.phase);}
    const drumSample=this.bandEnabled?this.drums.render(this):0;
    if(!this.length&&this.recording>=0){this.tracks[this.recording].data[this.count++]=x;if(this.count>=(this.firstTarget||this.maxFrames)){this.finishFirst();}out[n]=drumSample+click;continue;}
    if(this.length&&this.playing){

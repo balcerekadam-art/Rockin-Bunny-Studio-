@@ -30,16 +30,19 @@ class TestContext {
   createBiquadFilter(){return new Node();}
   createDynamicsCompressor(){return new Node();}
   createDelay(){return new Node();}
+  createConvolver(){return new Node();}
+  createBuffer(channels,length,rate){const data=new Float32Array(length);return{length,sampleRate:rate,getChannelData:()=>data};}
   createOscillator(){const n=new Node();n.start=()=>{};n.stop=()=>{};return n;}
 }
 const ids=['device','channel','start','stop','monitor','trim','volume','trimValue','volumeValue','message','appState','stateLabel','inputLevel','outputLevel','inputReading','outputReading','clip','rate','channels','baseLatency','outputLatency','capture','ampModel','cabModel','ampSwitch','ampStyle','rackLabel','ampDrive','ampLow','ampMid','ampHigh','ampDriveValue','ampLowValue','ampMidValue','ampHighValue','qualityMode','qualityNote','pedalModeLabel','octStatus','pedal-compressor-toggle','pedal-compressor-led','pedal-compressor-threshold','pedal-compressor-threshold-value','pedal-compressor-ratio','pedal-compressor-ratio-value','pedal-octaver-toggle','pedal-octaver-led','pedal-octaver-mix','pedal-octaver-mix-value','pedal-octaver-sub','pedal-octaver-sub-value','pedal-overdrive-toggle','pedal-overdrive-led','pedal-overdrive-drive','pedal-overdrive-drive-value','pedal-overdrive-tone','pedal-overdrive-tone-value','pedal-distortion-toggle','pedal-distortion-led','pedal-distortion-drive','pedal-distortion-drive-value','pedal-distortion-tone','pedal-distortion-tone-value','pedal-chorus-toggle','pedal-chorus-led','pedal-chorus-rate','pedal-chorus-rate-value','pedal-chorus-depth','pedal-chorus-depth-value','pedal-chorus-mix','pedal-chorus-mix-value','pedal-delay-toggle','pedal-delay-led','pedal-delay-time','pedal-delay-time-value','pedal-delay-feedback','pedal-delay-feedback-value','pedal-delay-mix','pedal-delay-mix-value','pedal-reverb-toggle','pedal-reverb-led','pedal-reverb-decay','pedal-reverb-decay-value','pedal-reverb-mix','pedal-reverb-mix-value','loopStatus','loopDuration','loopPlay','loopRestart','loopClearAll','loopProgress','loopPlayhead','loop-track-0','loop-state-0','loop-record-0','loop-mute-0','loop-clear-0','loop-volume-0','loop-level-0','loop-track-1','loop-state-1','loop-record-1','loop-mute-1','loop-clear-1','loop-volume-1','loop-level-1','loop-track-2','loop-state-2','loop-record-2','loop-mute-2','loop-clear-2','loop-volume-2','loop-level-2','loop-track-3','loop-state-3','loop-record-3','loop-mute-3','loop-clear-3','loop-volume-3','loop-level-3','loop-track-4','loop-state-4','loop-record-4','loop-mute-4','loop-clear-4','loop-volume-4','loop-level-4','loop-track-5','loop-state-5','loop-record-5','loop-mute-5','loop-clear-5','loop-volume-5','loop-level-5','drumPlay','drumFill','drumStatus','drumBpmRead','drumBpm','drumBpmValue','drumStyle','drumSection','drumBars','drumSync','drumSyncNote','drumIntensity','drumIntensityValue','drumVolume','drumVolumeValue','drumTap','learnStart','learnClear','learnStatus','learn-step-0','learn-step-1','learn-step-2','learn-step-3','learn-step-4','learn-step-5','learn-step-6','learn-step-7','learn-step-8','learn-step-9','learn-step-10','learn-step-11','learn-step-12','learn-step-13','learn-step-14','learn-step-15'];
 ids.push("loopMode","loopBpm","loopBars","loopCountIn","loopClick","loopTimingNote","footTrack","footAction","footRecord","footLearn","footReset","footKeys","wavSource","wavPrepare","wavSave","wavStatus","perfRecord","perfSave","perfStatus");
+ids.push("loopPlayClick","beatClock","barRead","beatMode","beatLamp0","beatLamp1","beatLamp2","beatLamp3");
 const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
 const modes=['guitar','bass'].map(m=>{const el=new Element();el.dataset.mode=m;return el;});
 let storage={};let stopped=false;let denied=false;
 const track={label:'Mock interface',getSettings(){return{channelCount:2,echoCancellation:false,noiseSuppression:false,autoGainControl:false};},addEventListener(){},stop(){stopped=true;}};
 const sandbox={
-  console,Float32Array,Math,Number,Array,JSON,String,
+  console,Float32Array,Math,Number,Array,JSON,String,setTimeout,clearTimeout,
   document:{getElementById:id=>els[id],querySelectorAll:()=>modes,addEventListener(){}},
   localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},
   window:{AudioContext:TestContext,isSecureContext:true,addEventListener(){}},
@@ -60,7 +63,7 @@ const read=code=>vm.runInContext(code,runtime);
  modes[0].events.click();
  assert.equal(els.trim.value,0);assert.equal(els.volume.value,-24);
  modes[1].events.click();assert.equal(els.trim.value,4);assert.equal(els.volume.value,-32);assert.equal(els.channel.value,'2');
- assert.equal(JSON.parse(Object.values(storage)[0]).bass.trim,4);
+ assert.equal(JSON.parse(storage[read('key')]).bass.trim,4);
  await els.start.events.click();
  assert.equal(els.stateLabel.textContent,'Connected');
  assert.equal(read('master.gain.value'),0);
@@ -74,7 +77,7 @@ const read=code=>vm.runInContext(code,runtime);
  els['pedal-overdrive-drive'].value='7';els['pedal-overdrive-drive'].events.input();assert.equal(read('pedalPrefs.bass.overdrive.drive'),7);
  els['pedal-delay-toggle'].events.click();assert.equal(read('pedalGraph.delay.dry.gain.value'),1);assert.equal(read('pedalGraph.delay.wet.gain.value'),.25);
  els['pedal-delay-feedback'].value='65';els['pedal-delay-feedback'].events.input();assert.equal(read('pedalGraph.echoFeedback.gain.value'),.65);
- els['pedal-reverb-toggle'].events.click();assert.ok(read('pedalGraph.comb.every(c=>c.feedback.gain.value<1)'));
+ els['pedal-reverb-toggle'].events.click();assert.equal(read('pedalGraph.reverb.wet.gain.value'),.18);assert.ok(read('pedalGraph.roomConvolver.buffer.length')>0);assert.ok(read('Array.from(pedalGraph.roomConvolver.buffer.getChannelData(0)).every(Number.isFinite)'));assert.ok(read('pedalGraph.roomGuard.curve.every(x=>Math.abs(x)<=.550001)'));assert.equal(read('pedalGraph.roomConvolver.normalize'),false);assert.equal(read('pedalGraph.roomGuard.outputs[0].target'),read('pedalGraph.reverb.wet'));
  assert.equal(JSON.parse(storage['rbs.v0.3.pedalboard']).bass.overdrive.drive,7);
  els.ampSwitch.events.click();assert.equal(read('ampGraph.bypass.gain.value'),0);assert.equal(read('ampGraph.ampOut.gain.value'),1);
  assert.ok(read('ampGraph.clean.gain.value')>0);
@@ -107,6 +110,15 @@ const read=code=>vm.runInContext(code,runtime);
  assert.equal(read('loopGraph.node.outputs[0].target'),read('loopGraph.mix'));
  assert.ok(read('loopGraph.peak.outputs.some(o=>o.target===loopGraph.recorder)'));
  els['loop-record-0'].events.click();assert.equal(read('loopGraph.node.port.posted.at(-1).type'),'record');assert.equal(read('loopGraph.node.port.posted.at(-1).track'),0);
+ // Mock a completed loop, then clear it twice without calling a native dialog or disconnect.
+ read('loopState.tracks[0].ready=true;loopState.length=48000;loopState.rate=48000;loopState.beatFrames=24000;loopState.playing=true;loopState.position=24000;refreshLooper()');
+ assert.match(els.barRead.textContent,/Beat 2/);els.monitor.events.click();assert.equal(read('monitoring'),true);
+ const beforeClear=read('context');const gainBefore=read('master.gain.value');
+ const sentBefore=read('loopGraph.node.port.posted.length');els['loop-clear-0'].events.click();assert.equal(read('loopGraph.node.port.posted.length'),sentBefore);assert.match(els['loop-clear-0'].textContent,/again/);
+ els['loop-clear-0'].events.click();assert.equal(read('loopGraph.node.port.posted.at(-1).type'),'clear');assert.equal(read('context'),beforeClear);assert.equal(read('master.gain.value'),gainBefore);assert.equal(read('monitoring'),true);
+ els.loopClearAll.events.click();els.loopClearAll.events.click();assert.equal(read('loopGraph.node.port.posted.at(-1).type'),'clearAll');
+ els.loopClick.checked=true;els.loopPlayClick.checked=false;els.loopClick.events.change();assert.equal(read('loopGraph.node.port.posted.at(-1).type'),'click');assert.equal(read('loopGraph.node.port.posted.at(-1).value'),true);
+ read('loopState=blankLoop();refreshLooper()');
  els['pedal-octaver-toggle'].events.click();assert.equal(read('pedalGraph.octaver.wet.gain.value'),.35);assert.equal(read('pedalGraph.octaver.dry.gain.value'),.65);
  els['pedal-octaver-sub'].value='50';els['pedal-octaver-sub'].events.input();assert.equal(read('pedalGraph.octNode.parameters.get("subTwo").value'),.5);
  await els.stop.events.click();
@@ -175,3 +187,8 @@ timed.command({type:"drum:play"});assert.equal(timed.drums.enabled,false);
 timed.command({type:"timing",value:{mode:"timed",bpm:120,bars:1,countIn:1,click:true}});timed.command({type:"record",track:0});assert.equal(timed.countIn,2000);assert.ok(step(2000,.9).some(x=>x!==0));assert.equal(timed.count,0);step(2000,.15);assert.equal(timed.length,2000);assert.ok(timed.tracks[0].data.every(x=>Math.abs(x-.15)<1e-6));timed.command({type:"export",track:0});let snap=timed.port.posted.findLast(m=>m.type==="export");assert.equal(snap.data.length,2000);assert.notEqual(snap.data.buffer,timed.tracks[0].data.buffer);timed.command({type:"export",track:-1});snap=timed.port.posted.findLast(m=>m.type==="export");assert.ok(Math.abs(snap.data[100]-.105)<1e-6);
 const rec=new Recorder();rec.port.onmessage({data:{type:"start"}});let silence=new Float32Array(40000).fill(1);rec.process([[new Float32Array(40000).fill(.25)]],[[silence]]);assert.ok(silence.every(x=>x===0));rec.port.onmessage({data:{type:"stop"}});const take=rec.port.posted.at(-1);assert.equal(take.frames,40000);assert.equal(take.chunks.reduce((n,c)=>n+c.length,0),40000);assert.equal(take.chunks[1][12],.25);
 console.log("PASS: parked band, timed count-in and automatic finish, isolated and mixed export, local performance recording.");
+
+/* Free-mode clicks, playback independence, bar timing and click-free recording. */
+const free=new Looper(),freeStep=(n,v)=>{const a=new Float32Array(n).fill(v),b=new Float32Array(n);free.process([[a]],[[b]]);return b;};
+free.command({type:"timing",value:{mode:"free",bpm:120,bars:2,countIn:1,click:true,playClick:false}});free.command({type:"record",track:0});let met=freeStep(1000,.11);assert.ok(met.some(x=>x!==0));free.emit();let st=free.port.posted.at(-1);assert.equal(st.beatFrames,500);assert.equal(st.position,1000);free.command({type:"click",value:false,play:false});assert.ok(freeStep(1000,.11).every(x=>x===0));free.command({type:"finish"});assert.equal(free.length,2000);assert.ok(free.tracks[0].data.subarray(0,2000).every(x=>Math.abs(x-.11)<1e-6));free.command({type:"click",value:true,play:false});free.command({type:"mute",track:0,value:true});free.tracks[0].gain=0;assert.ok(freeStep(2000,0).every(x=>x===0));free.command({type:"record",track:1});assert.ok(freeStep(2000,.2).some(x=>x!==0));assert.ok(free.tracks[1].data.every(x=>Math.abs(x-.2)<1e-6));free.command({type:"clearAll"});assert.ok(freeStep(128,.3).every(x=>x===0));free.command({type:"timing",value:{mode:"timed",bpm:120,bars:1,countIn:1,click:false}});free.command({type:"record",track:0});assert.ok(freeStep(2000,.9).every(x=>x===0));assert.equal(free.count,0);assert.ok(freeStep(2000,.2).every(x=>x===0));assert.equal(free.length,2000);
+console.log("PASS: free/timed metronome, independent playback click, click isolation, bar clock and silent count-in.");
